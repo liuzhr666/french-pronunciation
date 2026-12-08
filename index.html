@@ -1241,15 +1241,15 @@ const STORAGE_KEYS = {
 const FEATURED = [
   ["鼻化元音", [1, 2, 3], "Je suis français.", "[ʒə sɥi frɑ̃sɛ]", "français 的 [ɑ̃] 不要读成元音再加 n；尾音是 [ɛ]。", "featured-0.mp3", "听力练习音频/01_第1课_练习4_男女辨音.mp3"],
   ["鼻音与词尾", [2, 3, 4], "Il est italien.", "[il ɛ t‿italjɛ̃]", "听 italien 的词尾 [jɛ̃]，再和阴性 italienne 的 [jɛn] 比较。", "featured-1.mp3", "听力练习音频/01_第1课_练习4_男女辨音.mp3"],
-  ["清浊辅音", [1, 2, 3], "Vous êtes français.", "[vu z‿ɛt frɑ̃sɛ]", "比较 vous 的 [v] 与 français 的 [f]：发 [v] 时声带振动。", "featured-2.mp3", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3"],
-  ["联诵（连诵）", [3, 4, 5], "Vous êtes français.", "[vu z‿ɛt frɑ̃sɛ]", "两词接起来读 [vu z‿ɛt]，注意中间多出来的 [z]。", "featured-3.mp3", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3"],
+  ["清浊辅音与联诵（连诵）", [1, 2, 3, 4, 5], "Vous êtes français.", "[vu z‿ɛt frɑ̃sɛ]", "比较 vous 的 [v] 与 français 的 [f]：发 [v] 时声带振动。两词接起来读 [vu z‿ɛt]，注意中间多出来的 [z]。", "featured-2.mp3", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3", ["featured-3"]],
   ["语调疑问", [2, 3, 4], "Il s’appelle Paul ?", "[il sapɛl pɔl]", "保持陈述语序，听句末明显上扬的疑问语调。", "featured-4.mp3", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3"],
   ["数字连诵", [6, 7], "vingt et un", "[vɛ̃ t‿e œ̃]", "听 vingt 与 et 之间的连诵 [t]。", "featured-5.mp3", "听力练习音频/06_第3课_练习4_Bingo数字听力.mp3"],
   ["价格表达", [7, 8], "deux euros dix", "[dø z‿øro dis]", "2,10 €。听 deux euros 中间的 [z]。", "featured-6.mp3", "听力练习音频/11_强化听写_数字70至99与大数欧元.mp3"],
   ["方位与确认", [8, 9], "Son chapeau et son blouson, c’est ça ?", "[sɔ̃ ʃapo e sɔ̃ bluzɔ̃ sɛ sa]", "et 后面绝不连诵，不要读出 [t]。", "featured-7.mp3", "听力练习音频/课文跟读/05_第5课_Trouvez_lobjet_完整对话.mp3"],
   ["字母辨音", [9], "G · J", "[ʒe] · [ʒi]", "G [ʒe]、J [ʒi]，起音辅音相同，元音完全不同。", "featured-8.mp3", "听力练习音频/10_强化听写_26字母与人名邮箱拼写.mp3"]
-].map(([label, lessons, fr, ipa, tip, clip, fullSrc], i) => ({
-  id: "featured-" + i,
+].map(([label, lessons, fr, ipa, tip, clip, fullSrc, aliases]) => ({
+  id: clip.replace(/\.mp3$/, ""),
+  aliases,
   kind: "辨音片段",
   label,
   lessons,
@@ -1342,6 +1342,8 @@ const library = (window.classroomSpeech || []).map(item => ({
 }));
 const ALL_BANK = [...FEATURED, ...library];
 const ITEM_BY_ID = new Map([...ALL_BANK, ...ALL_TRACKS].map(item => [item.id, item]));
+const ITEM_ID_ALIASES = new Map(ALL_BANK.flatMap(item => (item.aliases || []).map(id => [id, item.id])));
+const resolveItemId = id => ITEM_ID_ALIASES.get(id) ?? id;
 
 const simplify = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
   .replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[’‘ʼ]/g, "'")
@@ -1398,7 +1400,7 @@ const prefs = Object.assign(
   { rate: 1, mode: "seq", gap: 1500, blind: false, includeSplit: false },
   readJSON(STORAGE_KEYS.prefs, {})
 );
-let favSet = new Set(readJSON(STORAGE_KEYS.favs, []).filter(id => ITEM_BY_ID.has(id)));
+let favSet = new Set(readJSON(STORAGE_KEYS.favs, []).map(resolveItemId).filter(id => ITEM_BY_ID.has(id)));
 let customHistory = readJSON(STORAGE_KEYS.history, []);
 
 /* ---------- Runtime State ---------- */
@@ -2020,7 +2022,7 @@ function renderResults() {
   // Structured grouped view when not searching
   if (!raw && selectedKind === "") {
     const defs = [
-      ["辨音片段", "精选辨音", selectedLesson ? 9 : 9],
+      ["辨音片段", "精选辨音", FEATURED.length],
       ["词汇", "重点词汇", selectedLesson ? 12 : 8],
       ["句型", "实用句型", selectedLesson ? 12 : 8],
       ["变位", "核心动词变位", selectedLesson ? 16 : 8],
@@ -2748,7 +2750,7 @@ $("importFavsFile").onchange = async () => {
     const parsed = JSON.parse(await file.text());
     const ids = Array.isArray(parsed.favs) ? parsed.favs : (Array.isArray(parsed) ? parsed : null);
     if (!ids) throw new Error();
-    for (const id of ids) if (ITEM_BY_ID.has(id)) favSet.add(id);
+    for (const id of ids.map(resolveItemId)) if (ITEM_BY_ID.has(id)) favSet.add(id);
     saveFavs();
     renderFavs();
     setStatus(`已导入收藏，共 ${favSet.size} 条。`);
