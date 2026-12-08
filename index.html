@@ -433,7 +433,7 @@ input[type="range"] {
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);
-  font: 500 13.5px/1 var(--sans);
+  font: 500 13.5px/1.3 var(--sans);
   cursor: pointer;
 }
 .ctrl select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
@@ -1062,7 +1062,7 @@ input[type="range"] {
   <section class="card" id="panel-bank" role="tabpanel">
     <div class="search-wrap">
       <span class="search-ico" aria-hidden="true">⌕</span>
-      <input class="search-input" type="search" id="queryInput" placeholder="搜法语、中文、数字或音标（如 cheveux、眼镜、21、ɑ̃）" autocomplete="off">
+      <input class="search-input" type="search" id="queryInput" placeholder="搜法语、中文、数字或音标…" autocomplete="off">
       <button class="clear-btn" id="clearSearch" type="button" aria-label="清空搜索" hidden>×</button>
     </div>
 
@@ -2537,7 +2537,7 @@ window.addEventListener("pagehide", () => {
 /* Boot */
 syncThemeUI();
 $("favCount").textContent = String(favSet.size);
-$("headerSub").textContent = `第 1–${MAX_LESSON} 次课 · ${ALL_BANK.length} 条词句 + ${ALL_TRACKS.length} 条整轨跟读`;
+$("headerSub").textContent = `第 1–${MAX_LESSON} 次课 · ${ALL_BANK.length} 词句 · ${ALL_TRACKS.length} 整轨`;
 initFilterChips();
 applyFilters();
 renderTracks();
