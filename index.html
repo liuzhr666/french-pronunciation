@@ -1,0 +1,2297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="themeColor" content="#f4f1ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="法语发音">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316594a'/%3E%3Crect x='14' y='11' width='12' height='3.5' rx='1.75' fill='%235b8ec9'/%3E%3Crect x='26' y='11' width='12' height='3.5' fill='%23f4f1ea'/%3E%3Crect x='38' y='11' width='12' height='3.5' rx='1.75' fill='%23d86b67'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%23fffdf8'%3EFr%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="跟读资源/icon-192.png">
+<title>法语发音播放器｜A1 课堂词句与整轨跟读</title>
+<script>
+try {
+  const t = localStorage.getItem("fr-player-theme");
+  if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+} catch (e) {}
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --card: #fffdf8;
+  --soft: #ece7db;
+  --soft-2: #e3ddd0;
+  --ink: #182926;
+  --mute: #586a64;
+  --line: #dcd6c8;
+  --acc: #16594a;
+  --acc-hover: #0f4539;
+  --acc-soft: #e5f1ed;
+  --gold: #b47e22;
+  --gold-soft: #fbf1de;
+  --danger: #a83c36;
+  --danger-soft: #fbecea;
+  --shadow: 0 4px 20px rgba(20, 38, 34, .06);
+  --shadow-lg: 0 12px 32px rgba(20, 38, 34, .12);
+  --dock-bg: rgba(255, 253, 248, .92);
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Songti SC", serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --ipa: "Charis SIL", "DejaVu Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111615;
+    --card: #18201e;
+    --soft: #212b28;
+    --soft-2: #293532;
+    --ink: #e8edea;
+    --mute: #92a49e;
+    --line: #2c3835;
+    --acc: #53b89d;
+    --acc-hover: #6ac7ae;
+    --acc-soft: #1a312c;
+    --gold: #e0b059;
+    --gold-soft: #312819;
+    --danger: #e27c76;
+    --danger-soft: #351f1e;
+    --shadow: 0 4px 22px rgba(0, 0, 0, .28);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, .42);
+    --dock-bg: rgba(24, 32, 30, .92);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111615;
+  --card: #18201e;
+  --soft: #212b28;
+  --soft-2: #293532;
+  --ink: #e8edea;
+  --mute: #92a49e;
+  --line: #2c3835;
+  --acc: #53b89d;
+  --acc-hover: #6ac7ae;
+  --acc-soft: #1a312c;
+  --gold: #e0b059;
+  --gold-soft: #312819;
+  --danger: #e27c76;
+  --danger-soft: #351f1e;
+  --shadow: 0 4px 22px rgba(0, 0, 0, .28);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, .42);
+  --dock-bg: rgba(24, 32, 30, .92);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15.5px/1.6 var(--sans);
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+body::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #214a7a 0% 33.33%, #ece7db 33.33% 66.66%, #b4433d 66.66% 100%);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(14px, 3.2vw, 28px) clamp(12px, 3vw, 22px) 24px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--acc);
+  text-transform: uppercase;
+}
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  display: inline-block;
+}
+h1 {
+  margin: 2px 0 3px;
+  font: 650 clamp(24px, 5vw, 34px)/1.18 var(--serif);
+  letter-spacing: -.01em;
+}
+.subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+.pill-link, .icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.icon-pill { width: 36px; padding: 0; font-size: 15px; }
+.pill-link:hover, .icon-pill:hover { border-color: var(--acc); color: var(--acc); }
+
+/* Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 5px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.tab {
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font: 600 14px/1.2 var(--sans);
+  padding: 10px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  background: var(--card);
+  color: var(--acc);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .07);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(15px, 3vw, 22px);
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+/* Now Playing Hero */
+.stage {
+  position: relative;
+  overflow: hidden;
+}
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--mute);
+}
+.tag.acc { background: var(--acc-soft); color: var(--acc); }
+.tag.gold { background: var(--gold-soft); color: var(--gold); }
+.stage-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--mute);
+  font: 600 12.5px/1 var(--sans);
+  cursor: pointer;
+  transition: all .15s;
+}
+.tool-btn:hover:not(:disabled) { border-color: var(--acc); color: var(--ink); }
+.tool-btn.on { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); }
+.tool-btn.star-on { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+.tool-btn:disabled { opacity: .45; cursor: default; }
+
+.phrase-box {
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 4px 0 12px;
+}
+.words {
+  margin: 0;
+  font: 500 clamp(20px, 4.6vw, 27px)/1.36 var(--serif);
+  color: var(--ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.words.empty {
+  font: 500 16px/1.5 var(--sans);
+  color: var(--mute);
+}
+.ipa-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  margin-top: 8px;
+}
+.ipa-pill {
+  font: 500 14.5px/1.3 var(--ipa);
+  padding: 2px 9px;
+  border-radius: 7px;
+  background: var(--acc-soft);
+  color: var(--acc);
+}
+.gloss {
+  font-size: 14.5px;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+
+.blind-veil {
+  width: 100%;
+  border: 1.5px dashed var(--acc);
+  background: var(--acc-soft);
+  color: var(--acc);
+  border-radius: 14px;
+  padding: 20px 14px;
+  text-align: center;
+  font: 600 15px/1.4 var(--sans);
+  cursor: pointer;
+  margin: 4px 0 12px;
+  transition: background .15s;
+}
+.blind-veil small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 12.5px;
+  opacity: .82;
+}
+
+/* Scrubber */
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+.time-lbl {
+  font-size: 12.5px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+  min-width: 3.1em;
+}
+.time-lbl.r { text-align: right; }
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--acc);
+  height: 26px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Transport Controls */
+.transport {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 14px/1.1 var(--sans);
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .08s;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--acc); }
+.btn:active:not(:disabled) { transform: scale(.985); }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn.primary {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fffdf8;
+}
+.btn.primary:hover:not(:disabled) { background: var(--acc-hover); border-color: var(--acc-hover); }
+:root[data-theme="dark"] .btn.primary { color: #0c1714; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn.primary { color: #0c1714; }
+}
+.btn.sm { min-height: 34px; padding: 6px 11px; font-size: 13px; border-radius: 10px; }
+
+/* Study Controls Strip */
+.study-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ctrl span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mute);
+  padding-left: 2px;
+}
+.ctrl select {
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13.5px/1 var(--sans);
+  cursor: pointer;
+}
+.ctrl select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2.5px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.status-text { color: var(--acc); font-weight: 500; min-height: 1.4em; }
+.full-link {
+  color: var(--acc);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 13px;
+}
+.full-link:hover { text-decoration: underline; }
+
+/* Search & Filter */
+.search-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+.search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 40px 0 38px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.4 var(--sans);
+  transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--acc); outline: none; }
+.search-ico {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mute);
+  pointer-events: none;
+  font-size: 15px;
+}
+.clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--soft);
+  color: var(--mute);
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chip-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 16px 8px 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 91%, transparent 100%);
+}
+.chip-bar::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13px/1 var(--sans);
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.chip:hover { border-color: var(--acc); }
+.chip.active {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fffdf8;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .chip.active { color: #0c1714; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chip.active { color: #0c1714; }
+}
+
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.list-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--mute);
+}
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.toggle-pill input { margin: 0; accent-color: var(--acc); }
+
+/* Result List */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.item-row:hover { border-color: var(--acc); }
+.item-row.active {
+  background: var(--acc-soft);
+  border-color: var(--acc);
+}
+.play-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--acc);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.item-row.active .play-dot {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fffdf8;
+}
+:root[data-theme="dark"] .item-row.active .play-dot { color: #0c1714; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .item-row.active .play-dot { color: #0c1714; }
+}
+.item-body {
+  flex: 1;
+  min-width: 0;
+}
+.item-fr {
+  font: 400 16px/1.4 var(--serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.item-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.item-ipa {
+  font-family: var(--ipa);
+  color: var(--acc);
+  font-weight: 500;
+}
+.star-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.star-btn:hover { background: var(--soft); }
+.star-btn.on { color: var(--gold); }
+
+.pager {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* Full Tracks View */
+.track-group { margin-bottom: 18px; }
+.track-group:last-child { margin-bottom: 0; }
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.group-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.group-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* Custom TTS View */
+.engine-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--soft);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.engine-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--acc);
+  margin-right: 6px;
+}
+.custom-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--serif);
+  resize: vertical;
+  margin-bottom: 8px;
+}
+.custom-textarea:focus { border-color: var(--acc); outline: none; }
+.accents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.accents button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 15px/1 var(--serif);
+  cursor: pointer;
+}
+.accents button:hover { border-color: var(--acc); color: var(--acc); }
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.voice-row select {
+  flex: 1;
+  min-width: 180px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 13.5px var(--sans);
+}
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+/* Sticky Mini Dock */
+.mini-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--dock-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .09);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  transform: translateY(115%);
+  transition: transform .14s ease-out;
+}
+.mini-dock.show { transform: translateY(0); }
+.mini-prog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0;
+  background: var(--acc);
+  transition: width .12s linear;
+}
+.mini-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mini-info {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.mini-fr {
+  font: 600 14.5px/1.25 var(--serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-sub {
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.mini-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mini-btn.primary {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fffdf8;
+}
+:root[data-theme="dark"] .mini-btn.primary { color: #0c1714; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mini-btn.primary { color: #0c1714; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.kbd-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: 8px;
+}
+.note-box {
+  font-size: 13px;
+  color: var(--mute);
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-top: 10px;
+}
+[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  .tabs { gap: 4px; padding: 4px; }
+  .tab { font-size: 13px; padding: 9px 4px; }
+  .transport { grid-template-columns: 1fr 1.5fr 1fr 1fr; gap: 6px; }
+  .btn { padding: 8px 6px; font-size: 13px; }
+  .study-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kbd-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">FRANÇAIS · A1</div>
+      <h1>法语发音播放器</h1>
+      <p class="subtitle" id="headerSub">正在加载课堂词句库…</p>
+    </div>
+    <div class="top-actions">
+      <a class="pill-link" href="法语碎片时间自测.html" title="切换到法语碎片时间自测">碎片自测</a>
+      <button class="icon-pill" id="themeBtn" type="button" aria-label="切换浅色或深色模式" title="切换深色/浅色">☾</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="功能分区">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="bank">词句跟读</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tracks">整轨听读</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="custom">自定义读</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="favs">收藏 <span class="badge" id="favCount">0</span></button>
+  </nav>
+
+  <!-- Now Playing Stage -->
+  <section class="card stage" id="stageCard" aria-labelledby="nowTitle">
+    <h2 id="nowTitle" hidden>当前播放</h2>
+    <div class="stage-top">
+      <div class="meta-pills" id="metaPills">
+        <span class="tag acc">准备就绪</span>
+      </div>
+      <div class="stage-tools">
+        <button class="tool-btn" id="blindBtn" type="button" aria-pressed="false" title="遮住法语和释义，盲听后点开核对">盲听遮字</button>
+        <button class="tool-btn" id="stageStarBtn" type="button" disabled title="加入或移出收藏">☆ 收藏</button>
+      </div>
+    </div>
+
+    <div id="phraseBox" class="phrase-box">
+      <p id="words" class="words empty" lang="fr">点选下方任意词句或整轨音频即可开始听读。</p>
+      <div id="ipaLine" class="ipa-line" hidden>
+        <span id="ipaText" class="ipa-pill" hidden></span>
+        <span id="tipText" class="gloss"></span>
+      </div>
+    </div>
+    <button id="blindVeil" class="blind-veil" type="button" hidden>
+      正在盲听 · 点击揭晓法语与释义
+      <small>可在上方随时关闭「盲听遮字」</small>
+    </button>
+
+    <div class="seek-row">
+      <span class="time-lbl" id="curTime">0:00</span>
+      <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="播放进度" disabled>
+      <span class="time-lbl r" id="durTime">0:00</span>
+    </div>
+
+    <div class="transport">
+      <button class="btn" id="prevBtn" type="button" disabled>⏮ 上一条</button>
+      <button class="btn primary" id="playPauseBtn" type="button" disabled>▶ 播放</button>
+      <button class="btn" id="replayBtn" type="button" disabled>↺ 重听</button>
+      <button class="btn" id="nextBtn" type="button" disabled>下一条 ⏭</button>
+    </div>
+
+    <div class="study-strip">
+      <label class="ctrl">
+        <span>语速</span>
+        <select id="rateSelect">
+          <option value="0.65">极慢 0.65×</option>
+          <option value="0.75">慢速 0.75×</option>
+          <option value="0.9">稍慢 0.9×</option>
+          <option value="1" selected>正常 1×</option>
+          <option value="1.15">稍快 1.15×</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        <span>播放模式</span>
+        <select id="modeSelect">
+          <option value="single">单条播放</option>
+          <option value="seq" selected>列表连播</option>
+          <option value="repeat3">每条读 3 遍</option>
+          <option value="loop1">单条循环</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        <span>跟读留白</span>
+        <select id="gapSelect">
+          <option value="0">无停顿</option>
+          <option value="1500" selected>留白 1.5 秒</option>
+          <option value="3000">留白 3 秒</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        <span>定时停止</span>
+        <select id="sleepSelect">
+          <option value="0">不定时</option>
+          <option value="10">10 分钟</option>
+          <option value="20">20 分钟</option>
+          <option value="30">30 分钟</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="status-row">
+      <span class="status-text" id="statusText" role="status" aria-live="polite">选一条词句，或点「连播当前列表」开始磨耳。</span>
+      <a class="full-link" id="fullLink" target="_blank" rel="noopener" hidden>听完整原轨 ↗</a>
+    </div>
+    <audio id="audio" preload="none" playsinline></audio>
+  </section>
+
+  <!-- Tab 1: Phrase Bank -->
+  <section class="card" id="panel-bank" role="tabpanel">
+    <div class="search-wrap">
+      <span class="search-ico" aria-hidden="true">⌕</span>
+      <input class="search-input" type="search" id="queryInput" placeholder="搜法语、中文、数字或音标（如 cheveux、眼镜、21、ɑ̃）" autocomplete="off">
+      <button class="clear-btn" id="clearSearch" type="button" aria-label="清空搜索" hidden>×</button>
+    </div>
+
+    <div class="chip-bar" id="lessonChips" aria-label="按课次筛选"></div>
+    <div class="chip-bar" id="kindChips" aria-label="按内容类型筛选"></div>
+
+    <div class="list-toolbar">
+      <div class="list-toolbar-left">
+        <span id="countText">正在整理…</span>
+        <label class="toggle-pill" title="默认隐藏句子自动拆出的无释义单字，搜索时仍会自动查到">
+          <input type="checkbox" id="includeSplitChk">
+          <span>含句中拆词</span>
+        </label>
+      </div>
+      <button class="btn primary sm" id="playAllBtn" type="button">▶ 连播当前列表</button>
+    </div>
+
+    <ul class="list" id="resultsList"></ul>
+    <div class="pager" id="pagerBar">
+      <button class="btn sm" id="moreBtn" type="button" hidden>再显示 40 条</button>
+      <button class="btn sm" id="showAllBtn" type="button" hidden>显示全部</button>
+    </div>
+  </section>
+
+  <!-- Tab 2: Full Audio Tracks -->
+  <section class="card" id="panel-tracks" role="tabpanel" hidden>
+    <div id="tracksContainer"></div>
+  </section>
+
+  <!-- Tab 3: Custom TTS -->
+  <section class="card" id="panel-custom" role="tabpanel" hidden>
+    <div class="engine-banner">
+      <div id="engineStatus"><span class="engine-dot"></span>正在检测语音引擎…</div>
+      <span class="tag" id="engineTag">检测中</span>
+    </div>
+
+    <form id="customForm">
+      <textarea class="custom-textarea" id="customInput" lang="fr" maxlength="1000" placeholder="输入想听的法语单词、句子或短段落，例如：J’aime beaucoup la musique française." required></textarea>
+      <div class="accents" id="accentBar" aria-label="快速插入法语字符"></div>
+      <div class="voice-row" id="voiceRow" hidden>
+        <label for="voiceSelect">设备法语声音</label>
+        <select id="voiceSelect"></select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn primary" id="generateBtn" type="submit">▶ 生成并朗读</button>
+        <button class="btn" id="stopCustomBtn" type="button">停止</button>
+        <span style="font-size:12.5px;color:var(--mute);margin-left:auto" id="charCount">0 / 1000</span>
+      </div>
+    </form>
+
+    <div class="note-box" id="customNote" hidden>
+      网页/手机端自动调用设备自带法语语音；在电脑双击「启动法语发音播放器.cmd」后可切换为离线 Piper 神经语音（加 <code>--lan</code> 参数还可让同 Wi-Fi 手机直连电脑引擎）。
+    </div>
+
+    <div id="historySection" hidden>
+      <div class="history-head">
+        <span>最近朗读记录</span>
+        <button class="tool-btn" id="clearHistoryBtn" type="button">清空记录</button>
+      </div>
+      <ul class="list" id="historyList"></ul>
+    </div>
+  </section>
+
+  <!-- Tab 4: Favorites -->
+  <section class="card" id="panel-favs" role="tabpanel" hidden>
+    <div class="list-toolbar" style="border-top:0;padding-top:0;margin-top:0">
+      <div class="list-toolbar-left">
+        <span id="favSummary">还没有收藏的词句。</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn primary sm" id="playFavsBtn" type="button" disabled>▶ 连播收藏</button>
+        <button class="btn sm" id="exportFavsBtn" type="button">导出</button>
+        <button class="btn sm" id="importFavsBtn" type="button">导入</button>
+        <input type="file" id="importFavsFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <ul class="list" id="favsList"></ul>
+  </section>
+
+  <p class="kbd-hint">快捷键：空格 播放/暂停 · ← / → 上下条 · R 重听 · / 聚焦搜索</p>
+</main>
+
+<!-- Sticky Mini Player Dock -->
+<div class="mini-dock" id="miniDock" aria-label="快捷播放栏">
+  <div class="mini-prog" id="miniProg"></div>
+  <div class="mini-inner">
+    <div class="mini-info" id="miniInfo" title="回到播放器顶部">
+      <div class="mini-fr" id="miniFr" lang="fr">未播放</div>
+      <div class="mini-sub" id="miniSub">点选任意词句开始听读</div>
+    </div>
+    <div class="mini-btns">
+      <button class="mini-btn" id="miniPrev" type="button" aria-label="上一条">⏮</button>
+      <button class="mini-btn primary" id="miniPlay" type="button" aria-label="播放或暂停">▶</button>
+      <button class="mini-btn" id="miniNext" type="button" aria-label="下一条">⏭</button>
+    </div>
+  </div>
+</div>
+
+<script src="跟读资源/词句库.js"></script>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+const IS_ONLINE_DEPLOY = !!window.FR_PLAYER_ONLINE;
+
+const STORAGE_KEYS = {
+  theme: "fr-player-theme",
+  prefs: "fr-player-prefs-v2",
+  favs: "fr-player-favs-v1",
+  history: "fr-player-custom-history-v1"
+};
+
+/* ---------- Pre-sliced Featured Pronunciation Clips (no seek lag on mobile!) ---------- */
+const FEATURED = [
+  ["鼻化元音", [1, 2, 3], "Je suis français.", "[ʒə sɥi frɑ̃sɛ]", "français 的 [ɑ̃] 不要读成元音再加 n；尾音是 [ɛ]。", "featured-0.mp3", "听力练习音频/01_第1课_练习4_男女辨音.mp3"],
+  ["鼻音与词尾", [2, 3, 4], "Il est italien.", "[il ɛ t‿italjɛ̃]", "听 italien 的词尾 [jɛ̃]，再和阴性 italienne 的 [jɛn] 比较。", "featured-1.mp3", "听力练习音频/01_第1课_练习4_男女辨音.mp3"],
+  ["清浊辅音", [1, 2, 3], "Vous êtes français.", "[vu z‿ɛt frɑ̃sɛ]", "比较 vous 的 [v] 与 français 的 [f]：发 [v] 时声带振动。", "featured-2.mp3", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3"],
+  ["联诵（连诵）", [3, 4, 5], "Vous êtes français.", "[vu z‿ɛt frɑ̃sɛ]", "两词接起来读 [vu z‿ɛt]，注意中间多出来的 [z]。", "featured-3.mp3", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3"],
+  ["语调疑问", [2, 3, 4], "Il s’appelle Paul ?", "[il sapɛl pɔl]", "保持陈述语序，听句末明显上扬的疑问语调。", "featured-4.mp3", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3"],
+  ["数字连诵", [6, 7], "vingt et un", "[vɛ̃ t‿e œ̃]", "听 vingt 与 et 之间的连诵 [t]。", "featured-5.mp3", "听力练习音频/06_第3课_练习4_Bingo数字听力.mp3"],
+  ["价格表达", [7, 8], "deux euros dix", "[dø z‿øro dis]", "2,10 €。听 deux euros 中间的 [z]。", "featured-6.mp3", "听力练习音频/11_强化听写_数字70至99与大数欧元.mp3"],
+  ["方位与确认", [8, 9], "Son chapeau et son blouson, c’est ça ?", "[sɔ̃ ʃapo e sɔ̃ bluzɔ̃ sɛ sa]", "et 后面绝不连诵，不要读出 [t]。", "featured-7.mp3", "听力练习音频/课文跟读/05_第5课_Trouvez_lobjet_完整对话.mp3"],
+  ["字母辨音", [9], "G · J", "[ʒe] · [ʒi]", "G [ʒe]、J [ʒi]，起音辅音相同，元音完全不同。", "featured-8.mp3", "听力练习音频/10_强化听写_26字母与人名邮箱拼写.mp3"]
+].map(([label, lessons, fr, ipa, tip, clip, fullSrc], i) => ({
+  id: "featured-" + i,
+  kind: "辨音片段",
+  label,
+  lessons,
+  fr,
+  ipa,
+  tip,
+  src: "跟读资源/辨音片段/" + clip,
+  fullSrc,
+  sourceTag: "原轨精选片段"
+}));
+
+/* ---------- Full Listening Tracks Shelf ---------- */
+const TRACK_GROUPS = [
+  {
+    title: "分课逐词跟读与第 6 课听读",
+    desc: "每条词汇后自带 2 秒留白，适合通勤磨耳；听到名词时把冠词一起复述。",
+    items: [
+      ["track-v1", [3], "第 1 课 Bienvenue ! 逐词跟读", "28 词 · 1:20 · 欢迎与基础问候", "听力练习音频_分课听读/词汇01_教材第1课.mp3"],
+      ["track-v2", [4], "第 2 课 Qui est-ce ? 逐词跟读", "25 词 · 1:17 · 职业、国籍与介绍", "听力练习音频_分课听读/词汇02_教材第2课.mp3"],
+      ["track-v3", [6], "第 3 课 Ça va bien ? 逐词跟读", "28 词 · 1:20 · 寒暄、年龄与数字", "听力练习音频_分课听读/词汇03_教材第3课.mp3"],
+      ["track-v4", [7], "第 4 课 Correspondants 逐词跟读", "29 词 · 1:27 · 笔友、爱好与语言", "听力练习音频_分课听读/词汇04_教材第4课.mp3"],
+      ["track-v5", [8, 9], "第 5 课 Trouvez l’objet 逐词跟读", "34 词 · 1:36 · 房间物品与方位介词", "听力练习音频_分课听读/词汇05_教材第5课.mp3"],
+      ["track-v6", [10, 11], "第 6 课 Portrait-robot 逐词跟读", "27 词 · 1:23 · 外貌、发型与衣着", "听力练习音频_分课听读/词汇06_教材第6课.mp3"],
+      ["track-t6a", [10, 11], "第 6 课课文 A · 课堂所读", "0:46 · 听身高、发色与眼镜", "听力练习音频_分课听读/课文06A_课堂所读.mp3"],
+      ["track-t6b", [10, 11], "第 6 课课文 B · 教材续文", "1:04 · 注意说话人改口后的颜色", "听力练习音频_分课听读/课文06B_教材续文.mp3"],
+      ["track-ex6", [11], "第 6 课听辨 · 找人和找物 5 题", "0:48 · 每题留 7 秒作答", "听力练习音频_分课听读/练习06_外貌与衣着听辨.mp3"]
+    ]
+  },
+  {
+    title: "语音纸与字母专项跟读",
+    desc: "集中巩固 26 个字母读音、语音纸 1–6 组核心例词与四个鼻化元音。",
+    items: [
+      ["track-ph1", [1, 9], "26 个法语字母表跟读", "0:48 · 字母名称与易混组对照", "听力练习音频/语音跟读/01_26个法语字母表跟读.mp3"],
+      ["track-ph2", [1, 2, 3], "语音纸第 1–3 组核心例词跟读", "1:17 · 基础元音与辅音拼读", "听力练习音频/语音跟读/02_语音纸1至3组_核心例词跟读.mp3"],
+      ["track-ph3", [4, 5, 8], "语音纸第 4–6 组核心例词跟读", "1:12 · 鼻化元音与半元音专项", "听力练习音频/语音跟读/03_语音纸4至6组_核心例词跟读.mp3"],
+      ["track-nasal", [2, 3], "四个鼻化元音对照（得州大学补充）", "集中区分 [ɑ̃] [ɛ̃] [ɔ̃] [œ̃]", "第二课语音/补充音频/057_四个鼻化元音_得州大学.mp3"]
+    ]
+  },
+  {
+    title: "课文完整对话跟读",
+    desc: "教材第 1–5 课完整对话，适合模仿真实连诵与句末语调。",
+    items: [
+      ["track-d1", [3], "第 1 课 Bienvenue ! 四段对话", "1:29 · 打招呼与初次相识", "听力练习音频/课文跟读/01_第1课_Bienvenue_四段对话.mp3"],
+      ["track-d2", [4], "第 2 课 Qui est-ce ? 两段对话", "1:23 · 介绍他人与国籍", "听力练习音频/课文跟读/02_第2课_Qui_est-ce_两段对话.mp3"],
+      ["track-d3", [6], "第 3 课 Ça va ? 两段对话", "2:04 · 询问近况与年龄", "听力练习音频/课文跟读/03_第3课_Ca_va_两段对话.mp3"],
+      ["track-d4", [7], "第 4 课 Correspondants 五则征友信息", "1:43 · 自我介绍与征友范文", "听力练习音频/课文跟读/04_第4课_Correspondants_五则征友信息.mp3"],
+      ["track-d5", [8, 9], "第 5 课 Trouvez l’objet 完整对话", "0:48 · 寻找物品与方位确认", "听力练习音频/课文跟读/05_第5课_Trouvez_lobjet_完整对话.mp3"],
+      ...(IS_ONLINE_DEPLOY ? [] : [["track-d6", [7, 9], "口试示范 · 个人 1 分钟自我介绍与拼名（仅本地）", "0:53 · 个人口试练习音轨", "听力练习音频/课文跟读/06_口试示范_个人1分钟自我介绍与拼名.mp3"]])
+    ]
+  },
+  {
+    title: "教材听力练习与强化听写（01–11）",
+    desc: "原速教材听力原稿与字母、邮箱、大数、欧元专项强化。",
+    items: [
+      ["track-l01", [3], "01 · 第 1 课练习 4：男女辨音", "0:40 · 区分阳性/阴性词尾", "听力练习音频/01_第1课_练习4_男女辨音.mp3"],
+      ["track-l02", [3], "02 · 第 1 课发音：陈述句与疑问句", "0:40 · 句末升降调辨别", "听力练习音频/02_第1课_发音_陈述句与疑问句.mp3"],
+      ["track-l03", [4], "03 · 第 2 课练习 2：男女辨音", "0:40 · 国籍形容词阴阳性", "听力练习音频/03_第2课_练习2_男女辨音.mp3"],
+      ["track-l04", [4], "04 · 第 2 课练习 3：名片匹配", "0:41 · 姓名、职业与公司", "听力练习音频/04_第2课_练习3_名片匹配.mp3"],
+      ["track-l05", [6], "05 · 第 2 课交际 5：房间号与分机号", "1:08 · bureau 与 poste 数字组合", "听力练习音频/05_第2课_交际5_房间号与分机号.mp3"],
+      ["track-l06", [6, 7], "06 · 第 3 课练习 4：Bingo 数字听力", "0:38 · 1–69 快速数字反应", "听力练习音频/06_第3课_练习4_Bingo数字听力.mp3"],
+      ["track-l07", [6], "07 · 第 3 课交际 5：旅馆房间号与电话", "1:00 · 两位一组法语电话号码", "听力练习音频/07_第3课_交际5_旅馆房间号与电话.mp3"],
+      ["track-l08", [7], "08 · 第 1 单元总结：自我介绍听力", "0:46 · Éva 与 Romain 个人档案", "听力练习音频/08_第1单元总结_自我介绍听力.mp3"],
+      ["track-l09", [8, 9], "09 · 第 5 课交际 4：餐厅人数与方位", "1:12 · 人数与方位表达", "听力练习音频/09_第5课_交际4_餐厅人数与方位.mp3"],
+      ["track-l10", [9], "10 · 强化听写：26 字母与人名邮箱拼写", "2:03 · 字母拼读与邮箱符号", "听力练习音频/10_强化听写_26字母与人名邮箱拼写.mp3"],
+      ["track-l11", [7, 8], "11 · 强化听写：数字 70–99 与大数欧元", "2:01 · 复杂数字与价格听写", "听力练习音频/11_强化听写_数字70至99与大数欧元.mp3"]
+    ]
+  }
+].map(g => ({
+  ...g,
+  items: g.items.map(([id, lessons, fr, tip, src]) => ({
+    id,
+    kind: "整轨听读",
+    label: g.title,
+    lessons,
+    fr,
+    ipa: "",
+    tip,
+    src,
+    sourceTag: "整轨音频"
+  }))
+}));
+
+const ALL_TRACKS = TRACK_GROUPS.flatMap(g => g.items);
+
+/* ---------- Phrase Bank Setup & Search Indexing ---------- */
+const library = (window.classroomSpeech || []).map(item => ({
+  ...item,
+  src: `跟读资源/音频/${item.audio}.mp3`,
+  sourceTag: "Piper 示范"
+}));
+const ALL_BANK = [...FEATURED, ...library];
+const ITEM_BY_ID = new Map([...ALL_BANK, ...ALL_TRACKS].map(item => [item.id, item]));
+
+const simplify = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+  .replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[’‘ʼ]/g, "'")
+  .replace(/[^\p{L}\p{N}']+/gu, " ").trim();
+
+const compactDigits = s => s.replace(/(?<=\d)\s+(?=\d)/g, "");
+
+for (const item of ALL_BANK) {
+  item.key = simplify(item.fr);
+  const rawJoined = [item.fr, item.tip, item.ipa, item.label].filter(Boolean).join(" ");
+  item.search = simplify(rawJoined) + " " + compactDigits(rawJoined).toLowerCase();
+  item.ipaRaw = (item.ipa || "").toLowerCase();
+}
+
+const MAX_LESSON = Math.max(11, ...ALL_BANK.flatMap(x => x.lessons || []));
+const KINDS = ["辨音片段", "词汇", "句型", "变位", "数字", "字母", "复数", "作业与段落", "句中拆词"];
+
+/* ---------- Persistent State ---------- */
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function writeJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+const prefs = Object.assign(
+  { rate: 1, mode: "seq", gap: 1500, blind: false, includeSplit: false },
+  readJSON(STORAGE_KEYS.prefs, {})
+);
+let favSet = new Set(readJSON(STORAGE_KEYS.favs, []).filter(id => ITEM_BY_ID.has(id)));
+let customHistory = readJSON(STORAGE_KEYS.history, []);
+
+/* ---------- Runtime State ---------- */
+let activeTab = "bank";
+let selectedLesson = 0;
+let selectedKind = "";
+let matches = [];
+let shownCount = 30;
+
+let queue = [];
+let queueIdx = -1;
+let current = null;
+let currentRevealed = false;
+let isSpeakingWeb = false;
+let repeatLeft = 0;
+let gapTimer = 0;
+let gapTickTimer = 0;
+let gapEndAt = 0;
+let sleepTimer = 0;
+let sleepTickTimer = 0;
+let sleepEndAt = 0;
+let fetchController = null;
+let customBlobURL = "";
+let seeking = false;
+let stageVisible = true;
+
+let localEngineAvailable = false;
+let webVoices = [];
+
+/* ---------- Helpers ---------- */
+function fmtTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const s = Math.floor(sec);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+function courseLabel(item) {
+  return item.lessons?.length ? `第 ${item.lessons.join("、")} 次课` : "";
+}
+function setStatus(text) {
+  $("statusText").textContent = text;
+}
+function savePrefs() {
+  writeJSON(STORAGE_KEYS.prefs, prefs);
+}
+function saveFavs() {
+  writeJSON(STORAGE_KEYS.favs, [...favSet]);
+  $("favCount").textContent = String(favSet.size);
+}
+function isDarkNow() {
+  const explicit = document.documentElement.dataset.theme;
+  if (explicit === "dark") return true;
+  if (explicit === "light") return false;
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function syncThemeUI() {
+  const dark = isDarkNow();
+  $("themeBtn").textContent = dark ? "☀" : "☾";
+  $("themeColor").content = dark ? "#111615" : "#f4f1ea";
+}
+
+/* ---------- Playback Rate (P0 Fix: set both defaultPlaybackRate & playbackRate) ---------- */
+function applyRate() {
+  const rate = Number(prefs.rate) || 1;
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
+}
+
+/* ---------- Gap & Sleep Timers ---------- */
+function clearGap() {
+  clearTimeout(gapTimer);
+  clearInterval(gapTickTimer);
+  gapTimer = 0;
+  gapTickTimer = 0;
+  gapEndAt = 0;
+}
+function clearSleep() {
+  clearTimeout(sleepTimer);
+  clearInterval(sleepTickTimer);
+  sleepTimer = 0;
+  sleepTickTimer = 0;
+  sleepEndAt = 0;
+}
+function setSleepMinutes(mins) {
+  clearSleep();
+  if (!mins) {
+    setStatus("已关闭定时停止。");
+    return;
+  }
+  sleepEndAt = Date.now() + mins * 60 * 1000;
+  sleepTimer = setTimeout(() => {
+    clearSleep();
+    $("sleepSelect").value = "0";
+    stopAll("定时已到，已自动停止。");
+  }, mins * 60 * 1000);
+  setStatus(`已开启 ${mins} 分钟后定时停止。`);
+}
+
+/* ---------- Media Session API (Lock Screen & Bluetooth Controls) ---------- */
+function updateMediaSession(item) {
+  if (!("mediaSession" in navigator) || !item) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: item.fr,
+      artist: [item.ipa, item.tip].filter(Boolean).join(" · ") || "法语发音示范",
+      album: courseLabel(item) || item.label || "法语发音播放器",
+      artwork: [
+        { src: new URL("跟读资源/icon-192.png", location.href).href, sizes: "192x192", type: "image/png" },
+        { src: new URL("跟读资源/icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }
+      ]
+    });
+    navigator.mediaSession.setActionHandler("play", () => togglePlayPause());
+    navigator.mediaSession.setActionHandler("pause", () => togglePlayPause());
+    navigator.mediaSession.setActionHandler("previoustrack", () => stepQueue(-1));
+    navigator.mediaSession.setActionHandler("nexttrack", () => stepQueue(1));
+    navigator.mediaSession.setActionHandler("seekto", d => {
+      if (d.seekTime != null && Number.isFinite(audio.duration)) {
+        audio.currentTime = Math.max(0, Math.min(audio.duration, d.seekTime));
+      }
+    });
+  } catch (e) {}
+}
+
+/* ---------- Stage & Mini Dock Rendering ---------- */
+function updateStarButtons() {
+  const starred = current && favSet.has(current.id);
+  const canStar = !!(current && ITEM_BY_ID.has(current.id));
+  $("stageStarBtn").disabled = !canStar;
+  $("stageStarBtn").classList.toggle("star-on", !!starred);
+  $("stageStarBtn").textContent = starred ? "★ 已收藏" : "☆ 收藏";
+}
+
+function updateBlindUI() {
+  const hide = !!(prefs.blind && current && !currentRevealed);
+  $("blindBtn").classList.toggle("on", !!prefs.blind);
+  $("blindBtn").setAttribute("aria-pressed", String(!!prefs.blind));
+  $("phraseBox").hidden = hide;
+  $("blindVeil").hidden = !hide;
+}
+
+function renderStage(item) {
+  current = item;
+  currentRevealed = false;
+  const pills = [];
+  const c = courseLabel(item);
+  if (c) pills.push(`<span class="tag acc">${escapeHTML(c)}</span>`);
+  if (item.label || item.kind) pills.push(`<span class="tag">${escapeHTML(item.label || item.kind)}</span>`);
+  if (item.sourceTag) pills.push(`<span class="tag gold">${escapeHTML(item.sourceTag)}</span>`);
+  if (queue.length > 1 && queueIdx >= 0) {
+    pills.push(`<span class="tag">${queueIdx + 1} / ${queue.length}</span>`);
+  }
+  $("metaPills").innerHTML = pills.join("");
+
+  $("words").classList.remove("empty");
+  $("words").textContent = item.fr;
+  const hasIpa = !!item.ipa;
+  const hasTip = !!item.tip;
+  $("ipaText").textContent = item.ipa || "";
+  $("ipaText").hidden = !hasIpa;
+  $("tipText").textContent = item.tip || "";
+  $("ipaLine").hidden = !(hasIpa || hasTip);
+
+  $("fullLink").hidden = !item.fullSrc;
+  if (item.fullSrc) $("fullLink").href = item.fullSrc;
+
+  $("playPauseBtn").disabled = false;
+  $("replayBtn").disabled = false;
+  $("prevBtn").disabled = queue.length <= 1;
+  $("nextBtn").disabled = queue.length <= 1;
+  $("seekBar").disabled = !!item.isWebSpeech;
+  if (item.isWebSpeech) {
+    $("seekBar").value = "0";
+    $("curTime").textContent = "—";
+    $("durTime").textContent = "系统语音";
+  }
+
+  $("miniFr").textContent = item.fr;
+  $("miniSub").textContent = [c, item.ipa, item.tip].filter(Boolean).join(" · ") || item.sourceTag || "";
+  $("miniPrev").disabled = queue.length <= 1;
+  $("miniNext").disabled = queue.length <= 1;
+
+  updateStarButtons();
+  updateBlindUI();
+  highlightActiveRows();
+  updateMediaSession(item);
+  $("miniDock").classList.toggle("show", !stageVisible && !!current);
+}
+
+function syncPlayStateUI() {
+  const active = isSpeakingWeb || (!audio.paused && !audio.ended) || !!gapTimer;
+  const label = gapTimer ? "⏸ 暂停留白" : (active ? "⏸ 暂停" : "▶ 播放");
+  $("playPauseBtn").textContent = label;
+  $("miniPlay").textContent = active ? "⏸" : "▶";
+  if ("mediaSession" in navigator) {
+    try { navigator.mediaSession.playbackState = active ? "playing" : "paused"; } catch (e) {}
+  }
+  highlightActiveRows();
+}
+
+function highlightActiveRows() {
+  const playingNow = isSpeakingWeb || (!audio.paused && !audio.ended) || !!gapTimer;
+  document.querySelectorAll(".item-row.active").forEach(el => {
+    if (el.dataset.id !== current?.id) {
+      el.classList.remove("active");
+      const dot = el.querySelector(".play-dot");
+      if (dot) dot.textContent = "▶";
+    }
+  });
+  if (current) {
+    document.querySelectorAll(`.item-row[data-id="${CSS.escape(current.id)}"]`).forEach(el => {
+      el.classList.add("active");
+      const dot = el.querySelector(".play-dot");
+      if (dot) dot.textContent = playingNow ? "❚❚" : "▶";
+    });
+  }
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+/* ---------- Core Playback Engine ---------- */
+function stopSpeechOnly() {
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  isSpeakingWeb = false;
+}
+
+function stopAll(msg) {
+  clearGap();
+  fetchController?.abort();
+  fetchController = null;
+  stopSpeechOnly();
+  audio.pause();
+  syncPlayStateUI();
+  if (msg) setStatus(msg);
+}
+
+function playItem(item, listForQueue = null, resetRepeats = true) {
+  if (!item) return;
+  clearGap();
+  fetchController?.abort();
+  fetchController = null;
+  stopSpeechOnly();
+
+  if (listForQueue) {
+    queue = listForQueue.slice();
+    queueIdx = queue.findIndex(x => x.id === item.id);
+    if (queueIdx < 0) {
+      queue = [item];
+      queueIdx = 0;
+    }
+  } else if (!queue.length) {
+    queue = [item];
+    queueIdx = 0;
+  }
+
+  if (resetRepeats) {
+    repeatLeft = prefs.mode === "repeat3" ? 2 : 0;
+  }
+
+  if (customBlobURL && item.src !== customBlobURL) {
+    URL.revokeObjectURL(customBlobURL);
+    customBlobURL = "";
+  }
+
+  renderStage(item);
+
+  if (item.isWebSpeech) {
+    speakWebText(item.fr);
+    return;
+  }
+
+  const targetUrl = new URL(item.src, location.href).href;
+  const sameSrc = audio.src === targetUrl;
+  applyRate();
+  if (!sameSrc) {
+    audio.src = targetUrl;
+    $("seekBar").value = "0";
+    $("curTime").textContent = "0:00";
+    $("durTime").textContent = "0:00";
+    $("miniProg").style.width = "0%";
+  } else {
+    try { audio.currentTime = 0; } catch (e) {}
+  }
+
+  setStatus("正在加载音频…");
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.then === "function") {
+    playPromise.then(() => {
+      applyRate();
+      syncPlayStateUI();
+      const repNote = prefs.mode === "repeat3" ? `（第 ${3 - repeatLeft} / 3 遍）` : "";
+      setStatus(`正在播放${repNote}`);
+    }).catch(err => {
+      if (err && err.name === "AbortError") return;
+      syncPlayStateUI();
+      setStatus("未能自动播放，请再点一次「播放」或检查网络。");
+    });
+  }
+}
+
+function togglePlayPause() {
+  if (!current) {
+    if (matches.length) playItem(matches[0], matches);
+    return;
+  }
+  if (gapTimer) {
+    clearGap();
+    syncPlayStateUI();
+    setStatus("已暂停。");
+    return;
+  }
+  if (current.isWebSpeech) {
+    if (isSpeakingWeb) {
+      stopSpeechOnly();
+      syncPlayStateUI();
+      setStatus("已停止系统语音。");
+    } else {
+      speakWebText(current.fr);
+    }
+    return;
+  }
+  if (!audio.paused && !audio.ended) {
+    audio.pause();
+    syncPlayStateUI();
+    setStatus("已暂停。");
+  } else {
+    applyRate();
+    if (audio.ended) {
+      try { audio.currentTime = 0; } catch (e) {}
+    }
+    audio.play().then(() => {
+      applyRate();
+      syncPlayStateUI();
+      setStatus("正在播放。");
+    }).catch(() => setStatus("播放失败，请重试。"));
+  }
+}
+
+function stepQueue(delta) {
+  if (queue.length <= 1 || queueIdx < 0) return;
+  const nextIdx = (queueIdx + delta + queue.length) % queue.length;
+  queueIdx = nextIdx;
+  playItem(queue[nextIdx], null, true);
+}
+
+function scheduleAfterGap(action, label) {
+  const ms = Number(prefs.gap) || 0;
+  if (ms <= 0) {
+    action();
+    return;
+  }
+  clearGap();
+  gapEndAt = Date.now() + ms;
+  const updateMsg = () => {
+    const rem = Math.max(0, (gapEndAt - Date.now()) / 1000);
+    setStatus(`跟读留白 ${rem.toFixed(1)}s · ${label}`);
+  };
+  updateMsg();
+  syncPlayStateUI();
+  gapTickTimer = setInterval(updateMsg, 120);
+  gapTimer = setTimeout(() => {
+    clearGap();
+    action();
+  }, ms);
+}
+
+function handleEnded() {
+  if (sleepEndAt && Date.now() >= sleepEndAt) {
+    clearSleep();
+    $("sleepSelect").value = "0";
+    syncPlayStateUI();
+    setStatus("定时已到，已停止。");
+    return;
+  }
+  if (!current) return;
+
+  if (prefs.mode === "loop1") {
+    scheduleAfterGap(() => playItem(current, null, false), "准备单条循环");
+    return;
+  }
+  if (prefs.mode === "repeat3" && repeatLeft > 0) {
+    repeatLeft--;
+    scheduleAfterGap(() => playItem(current, null, false), `准备第 ${3 - repeatLeft} 遍`);
+    return;
+  }
+  if ((prefs.mode === "seq" || prefs.mode === "repeat3") && queue.length > 1) {
+    if (queueIdx + 1 < queue.length) {
+      scheduleAfterGap(() => {
+        queueIdx++;
+        playItem(queue[queueIdx], null, true);
+      }, `下一条 (${queueIdx + 2}/${queue.length})`);
+      return;
+    }
+    syncPlayStateUI();
+    setStatus("本组列表已全部播完。");
+    return;
+  }
+  syncPlayStateUI();
+  setStatus("播放完成。");
+}
+
+/* ---------- Audio Element Events ---------- */
+audio.addEventListener("loadedmetadata", () => {
+  applyRate();
+  $("durTime").textContent = fmtTime(audio.duration);
+});
+audio.addEventListener("playing", () => {
+  applyRate();
+  syncPlayStateUI();
+});
+audio.addEventListener("pause", () => syncPlayStateUI());
+audio.addEventListener("ended", () => handleEnded());
+audio.addEventListener("error", () => {
+  if (!audio.src) return;
+  syncPlayStateUI();
+  setStatus("音频加载失败，请检查网络或目录结构。");
+});
+audio.addEventListener("timeupdate", () => {
+  if (seeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  const ratio = audio.currentTime / audio.duration;
+  $("seekBar").value = String(Math.round(ratio * 1000));
+  $("curTime").textContent = fmtTime(audio.currentTime);
+  $("durTime").textContent = fmtTime(audio.duration);
+  $("miniProg").style.width = `${Math.min(100, ratio * 100).toFixed(1)}%`;
+});
+
+$("seekBar").addEventListener("input", () => {
+  seeking = true;
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    const t = (Number($("seekBar").value) / 1000) * audio.duration;
+    $("curTime").textContent = fmtTime(t);
+  }
+});
+$("seekBar").addEventListener("change", () => {
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    audio.currentTime = (Number($("seekBar").value) / 1000) * audio.duration;
+  }
+  seeking = false;
+});
+
+/* ---------- Phrase Bank Filter & Render ---------- */
+function buildRow(item, listRef) {
+  const li = document.createElement("li");
+  li.className = "item-row" + (current?.id === item.id ? " active" : "");
+  li.dataset.id = item.id;
+
+  const isPlayingThis = current?.id === item.id && (isSpeakingWeb || (!audio.paused && !audio.ended) || !!gapTimer);
+  const dot = document.createElement("span");
+  dot.className = "play-dot";
+  dot.textContent = isPlayingThis ? "❚❚" : "▶";
+  dot.setAttribute("aria-hidden", "true");
+
+  const body = document.createElement("div");
+  body.className = "item-body";
+  const frEl = document.createElement("div");
+  frEl.className = "item-fr";
+  frEl.lang = "fr";
+  frEl.textContent = item.fr;
+
+  const sub = document.createElement("div");
+  sub.className = "item-sub";
+  if (item.ipa) {
+    const ipaSpan = document.createElement("span");
+    ipaSpan.className = "item-ipa";
+    ipaSpan.textContent = item.ipa;
+    sub.append(ipaSpan);
+  }
+  const metaParts = [item.tip?.slice(0, 72), courseLabel(item), item.label && item.label !== item.kind ? item.label : item.kind].filter(Boolean);
+  if (metaParts.length) {
+    const txt = document.createElement("span");
+    txt.textContent = metaParts.join(" · ");
+    sub.append(txt);
+  }
+  body.append(frEl, sub);
+
+  li.append(dot, body);
+
+  if (ITEM_BY_ID.has(item.id)) {
+    const star = document.createElement("button");
+    star.type = "button";
+    star.className = "star-btn" + (favSet.has(item.id) ? " on" : "");
+    star.textContent = favSet.has(item.id) ? "★" : "☆";
+    star.setAttribute("aria-label", favSet.has(item.id) ? "取消收藏" : "加入收藏");
+    star.onclick = e => {
+      e.stopPropagation();
+      toggleFav(item.id);
+    };
+    li.append(star);
+  }
+
+  li.onclick = () => {
+    if (current?.id === item.id && !item.isWebSpeech && !audio.ended) {
+      togglePlayPause();
+    } else {
+      playItem(item, listRef, true);
+    }
+  };
+  return li;
+}
+
+function renderResults() {
+  const frag = document.createDocumentFragment();
+  for (const item of matches.slice(0, shownCount)) {
+    frag.append(buildRow(item, matches));
+  }
+  $("resultsList").replaceChildren(frag);
+  if (!matches.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty-state";
+    empty.textContent = library.length
+      ? "没有找到匹配项。可以换个关键词，或切到「自定义读」直接朗读。"
+      : "未加载到词句库，请确认「跟读资源/词句库.js」完整存在。";
+    $("resultsList").append(empty);
+  }
+  const hasMore = matches.length > shownCount;
+  $("moreBtn").hidden = !hasMore;
+  $("showAllBtn").hidden = !hasMore || matches.length > 300;
+  $("playAllBtn").disabled = !matches.length;
+  $("countText").textContent = matches.length
+    ? `共 ${matches.length} 条 · 当前显示 ${Math.min(shownCount, matches.length)} 条`
+    : "0 条匹配";
+}
+
+function applyFilters() {
+  const raw = $("queryInput").value.trim();
+  $("clearSearch").hidden = !raw;
+  const query = simplify(raw);
+  const rawLower = raw.toLowerCase();
+  const compactQuery = compactDigits(rawLower);
+  const terms = query ? query.split(" ").filter(Boolean) : [];
+  const rawTerms = rawLower ? rawLower.split(/\s+/).filter(Boolean) : [];
+  const hasIpaChars = /[ɑɛɔœ̃ʒʃɲʁɥəø]/.test(rawLower);
+  const showSplit = prefs.includeSplit || selectedKind === "句中拆词" || !!raw;
+
+  matches = ALL_BANK.filter(item => {
+    if (!showSplit && item.kind === "句中拆词") return false;
+    if (selectedLesson && !item.lessons.includes(selectedLesson)) return false;
+    if (selectedKind && item.kind !== selectedKind) return false;
+    if (!raw) return true;
+    if (hasIpaChars) {
+      return rawTerms.every(t => item.ipaRaw.includes(t.replace(/[\[\]]/g, "")) || item.search.includes(simplify(t)));
+    }
+    if (compactQuery && /^\d+$/.test(compactQuery) && item.search.includes(compactQuery)) return true;
+    return terms.every(t => item.search.includes(t));
+  });
+
+  if (query) {
+    const rank = item =>
+      item.fr.toLowerCase() === rawLower ? 0 :
+      item.key === query ? 1 :
+      item.key.startsWith(query) ? 2 :
+      item.key.includes(query) ? 3 :
+      item.kind === "句中拆词" ? 5 : 4;
+    matches.sort((a, b) => rank(a) - rank(b) || a.fr.length - b.fr.length);
+  }
+
+  shownCount = 30;
+  renderResults();
+}
+
+function initFilterChips() {
+  const lBar = $("lessonChips");
+  const addL = (label, val) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (selectedLesson === val ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => {
+      selectedLesson = val;
+      lBar.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      b.classList.add("active");
+      applyFilters();
+    };
+    lBar.append(b);
+  };
+  addL(`全部课次 (1–${MAX_LESSON})`, 0);
+  for (let n = MAX_LESSON; n >= 1; n--) addL(`第 ${n} 次`, n);
+
+  const kBar = $("kindChips");
+  const addK = (label, val) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (selectedKind === val ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => {
+      selectedKind = val;
+      kBar.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      b.classList.add("active");
+      applyFilters();
+    };
+    kBar.append(b);
+  };
+  addK("全部内容", "");
+  for (const k of KINDS) addK(k, k);
+}
+
+/* ---------- Full Tracks Shelf ---------- */
+function renderTracks() {
+  const container = $("tracksContainer");
+  container.replaceChildren();
+  for (const group of TRACK_GROUPS) {
+    const wrap = document.createElement("div");
+    wrap.className = "track-group";
+    const head = document.createElement("div");
+    head.className = "group-head";
+    const h3 = document.createElement("h3");
+    h3.textContent = `${group.title}（${group.items.length}）`;
+    const playGrp = document.createElement("button");
+    playGrp.type = "button";
+    playGrp.className = "btn sm";
+    playGrp.textContent = "▶ 连播本组";
+    playGrp.onclick = () => {
+      if (prefs.mode === "single") {
+        prefs.mode = "seq";
+        $("modeSelect").value = "seq";
+        savePrefs();
+      }
+      playItem(group.items[0], group.items, true);
+    };
+    head.append(h3, playGrp);
+
+    const desc = document.createElement("p");
+    desc.className = "group-desc";
+    desc.textContent = group.desc;
+
+    const ul = document.createElement("ul");
+    ul.className = "list";
+    for (const item of group.items) ul.append(buildRow(item, group.items));
+
+    wrap.append(head, desc, ul);
+    container.append(wrap);
+  }
+}
+
+/* ---------- Favorites ---------- */
+function toggleFav(id) {
+  if (favSet.has(id)) favSet.delete(id);
+  else favSet.add(id);
+  saveFavs();
+  updateStarButtons();
+  document.querySelectorAll(`.item-row[data-id="${CSS.escape(id)}"] .star-btn`).forEach(btn => {
+    const on = favSet.has(id);
+    btn.classList.toggle("on", on);
+    btn.textContent = on ? "★" : "☆";
+  });
+  if (activeTab === "favs") renderFavs();
+}
+
+function renderFavs() {
+  const items = [...favSet].map(id => ITEM_BY_ID.get(id)).filter(Boolean);
+  $("favSummary").textContent = items.length ? `已收藏 ${items.length} 条词句与音轨` : "还没有收藏内容。点任意词条右侧的 ☆ 即可收藏。";
+  $("playFavsBtn").disabled = !items.length;
+  const list = $("favsList");
+  list.replaceChildren();
+  if (!items.length) {
+    const li = document.createElement("li");
+    li.className = "empty-state";
+    li.textContent = "把容易读错的鼻化元音、数字或句子标上 ★，通勤时一键连播反复磨耳。";
+    list.append(li);
+    return;
+  }
+  for (const item of items) list.append(buildRow(item, items));
+}
+
+/* ---------- Custom French TTS (Local Piper + Web Speech API Fallback) ---------- */
+function populateWebVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices() || [];
+  webVoices = voices
+    .filter(v => /^fr\b/i.test(v.lang))
+    .sort((a, b) => (b.lang === "fr-FR") - (a.lang === "fr-FR") || (b.localService ? 1 : 0) - (a.localService ? 1 : 0));
+
+  const sel = $("voiceSelect");
+  const prev = sel.value;
+  sel.replaceChildren();
+  if (webVoices.length) {
+    webVoices.forEach((v, i) => {
+      sel.add(new Option(`${v.name} (${v.lang})`, String(i)));
+    });
+    if (prev && Number(prev) < webVoices.length) sel.value = prev;
+  } else {
+    sel.add(new Option("系统默认法语（fr-FR）", ""));
+  }
+  updateEngineUI();
+}
+
+function updateEngineUI() {
+  if (localEngineAvailable) {
+    $("engineStatus").innerHTML = '<span class="engine-dot"></span>已连接本机 Piper 神经语音（<code>fr_FR-siwis-medium</code>）';
+    $("engineTag").textContent = "离线神经语音";
+    $("engineTag").className = "tag acc";
+    $("voiceRow").hidden = true;
+    $("customNote").hidden = true;
+  } else if ("speechSynthesis" in window) {
+    $("engineStatus").innerHTML = '<span class="engine-dot"></span>手机/网页即时朗读（调用当前设备法语语音）';
+    $("engineTag").textContent = webVoices.length ? `${webVoices.length} 个设备语音` : "Web Speech";
+    $("engineTag").className = "tag gold";
+    $("voiceRow").hidden = !webVoices.length;
+    $("customNote").hidden = false;
+  } else {
+    $("engineStatus").textContent = "当前浏览器不支持语音合成，请在电脑运行本地播放器。";
+    $("engineTag").textContent = "不可用";
+    $("customNote").hidden = false;
+  }
+}
+
+async function detectLocalEngine() {
+  if (location.protocol !== "http:" && location.protocol !== "https:") {
+    localEngineAvailable = false;
+    updateEngineUI();
+    return;
+  }
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 1200);
+  try {
+    const res = await fetch("api/health", { signal: ctrl.signal, cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      localEngineAvailable = !!(data && data.ok);
+    }
+  } catch (e) {
+    localEngineAvailable = false;
+  } finally {
+    clearTimeout(t);
+    updateEngineUI();
+  }
+}
+
+function speakWebText(text) {
+  if (!("speechSynthesis" in window)) {
+    setStatus("当前浏览器不支持自带朗读，请使用电脑本地版。");
+    return;
+  }
+  stopSpeechOnly();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "fr-FR";
+  utter.rate = Math.max(0.5, Math.min(1.5, Number(prefs.rate) || 1));
+  const idx = $("voiceSelect").value;
+  if (idx !== "" && webVoices[Number(idx)]) {
+    utter.voice = webVoices[Number(idx)];
+  }
+  isSpeakingWeb = true;
+  syncPlayStateUI();
+  setStatus("正在使用设备法语语音朗读…");
+  utter.onend = () => {
+    isSpeakingWeb = false;
+    syncPlayStateUI();
+    setStatus("朗读完成。");
+  };
+  utter.onerror = () => {
+    isSpeakingWeb = false;
+    syncPlayStateUI();
+    setStatus("设备语音朗读中断。若无声音，请在手机系统设置中安装法语语音包。");
+  };
+  window.speechSynthesis.speak(utter);
+}
+
+function pushCustomHistory(fr) {
+  customHistory = [fr, ...customHistory.filter(x => x !== fr)].slice(0, 15);
+  writeJSON(STORAGE_KEYS.history, customHistory);
+  renderCustomHistory();
+}
+
+function renderCustomHistory() {
+  $("historySection").hidden = !customHistory.length;
+  const list = $("historyList");
+  list.replaceChildren();
+  for (const text of customHistory) {
+    const li = document.createElement("li");
+    li.className = "item-row";
+    li.innerHTML = `<span class="play-dot">▶</span><div class="item-body"><div class="item-fr" lang="fr">${escapeHTML(text)}</div><div class="item-sub">点击再次朗读</div></div>`;
+    li.onclick = () => {
+      $("customInput").value = text;
+      $("charCount").textContent = `${text.length} / 1000`;
+      runCustomRead(text);
+    };
+    list.append(li);
+  }
+}
+
+async function runCustomRead(fr) {
+  fr = fr.trim();
+  if (!fr || !/[\p{L}\p{N}]/u.test(fr)) {
+    setStatus("请输入包含法语字母或数字的内容。");
+    return;
+  }
+  pushCustomHistory(fr);
+  stopAll();
+
+  if (!localEngineAvailable) {
+    const item = { id: "custom-web", kind: "自定义朗读", fr, ipa: "", tip: "设备自带法语语音", isWebSpeech: true, sourceTag: "系统语音" };
+    playItem(item, [item], true);
+    return;
+  }
+
+  const ctrl = fetchController = new AbortController();
+  $("generateBtn").disabled = true;
+  $("generateBtn").textContent = "正在生成…";
+  setStatus("正在本机生成 Piper 法语神经语音…");
+  try {
+    const res = await fetch("api/speech", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: fr }),
+      signal: ctrl.signal
+    });
+    if (!res.ok) {
+      throw new Error(res.status === 503 ? "语音正在生成中，请稍候再试。" : "未能生成语音，请检查输入文字。");
+    }
+    const blob = await res.blob();
+    if (ctrl.signal.aborted) return;
+    if (customBlobURL) URL.revokeObjectURL(customBlobURL);
+    customBlobURL = URL.createObjectURL(blob);
+    const item = { id: "custom-piper", kind: "自定义朗读", fr, ipa: "", tip: "本机 Piper 神经语音合成", src: customBlobURL, sourceTag: "Piper 现成合成" };
+    playItem(item, [item], true);
+  } catch (err) {
+    if (!ctrl.signal.aborted) {
+      setStatus(err.message === "Failed to fetch" ? "本地语音服务未响应，已可改用设备自带语音。" : err.message);
+    }
+  } finally {
+    $("generateBtn").disabled = false;
+    $("generateBtn").textContent = "▶ 生成并朗读";
+  }
+}
+
+/* ---------- Tabs & Interactions ---------- */
+function switchTab(name) {
+  activeTab = name;
+  document.querySelectorAll(".tab").forEach(btn => {
+    const on = btn.dataset.tab === name;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", String(on));
+  });
+  ["bank", "tracks", "custom", "favs"].forEach(k => {
+    $("panel-" + k).hidden = k !== name;
+  });
+  if (name === "favs") renderFavs();
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
+});
+
+$("themeBtn").onclick = () => {
+  const next = isDarkNow() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(STORAGE_KEYS.theme, next); } catch (e) {}
+  syncThemeUI();
+};
+
+$("blindBtn").onclick = () => {
+  prefs.blind = !prefs.blind;
+  currentRevealed = false;
+  savePrefs();
+  updateBlindUI();
+};
+$("blindVeil").onclick = () => {
+  currentRevealed = true;
+  updateBlindUI();
+};
+$("stageStarBtn").onclick = () => {
+  if (current && ITEM_BY_ID.has(current.id)) toggleFav(current.id);
+};
+
+$("playPauseBtn").onclick = togglePlayPause;
+$("miniPlay").onclick = togglePlayPause;
+$("replayBtn").onclick = () => { if (current) playItem(current, null, true); };
+$("prevBtn").onclick = () => stepQueue(-1);
+$("nextBtn").onclick = () => stepQueue(1);
+$("miniPrev").onclick = () => stepQueue(-1);
+$("miniNext").onclick = () => stepQueue(1);
+$("miniInfo").onclick = () => $("stageCard").scrollIntoView({ behavior: "smooth", block: "start" });
+
+$("rateSelect").value = String(prefs.rate);
+$("modeSelect").value = prefs.mode;
+$("gapSelect").value = String(prefs.gap);
+$("includeSplitChk").checked = !!prefs.includeSplit;
+applyRate();
+
+$("rateSelect").onchange = () => {
+  prefs.rate = Number($("rateSelect").value);
+  savePrefs();
+  applyRate();
+  setStatus(`语速已切换为 ${prefs.rate}×`);
+};
+$("modeSelect").onchange = () => {
+  prefs.mode = $("modeSelect").value;
+  savePrefs();
+  if (prefs.mode === "repeat3") repeatLeft = 2;
+};
+$("gapSelect").onchange = () => {
+  prefs.gap = Number($("gapSelect").value);
+  savePrefs();
+};
+$("sleepSelect").onchange = () => setSleepMinutes(Number($("sleepSelect").value));
+
+$("includeSplitChk").onchange = () => {
+  prefs.includeSplit = $("includeSplitChk").checked;
+  savePrefs();
+  applyFilters();
+};
+$("queryInput").oninput = applyFilters;
+$("queryInput").onkeydown = e => {
+  if (e.key === "Enter" && matches.length) {
+    e.preventDefault();
+    playItem(matches[0], matches, true);
+  }
+};
+$("clearSearch").onclick = () => {
+  $("queryInput").value = "";
+  applyFilters();
+  $("queryInput").focus();
+};
+$("moreBtn").onclick = () => { shownCount += 40; renderResults(); };
+$("showAllBtn").onclick = () => { shownCount = matches.length; renderResults(); };
+$("playAllBtn").onclick = () => {
+  if (!matches.length) return;
+  if (prefs.mode === "single") {
+    prefs.mode = "seq";
+    $("modeSelect").value = "seq";
+    savePrefs();
+  }
+  playItem(matches[0], matches, true);
+};
+$("playFavsBtn").onclick = () => {
+  const items = [...favSet].map(id => ITEM_BY_ID.get(id)).filter(Boolean);
+  if (!items.length) return;
+  if (prefs.mode === "single") {
+    prefs.mode = "seq";
+    $("modeSelect").value = "seq";
+    savePrefs();
+  }
+  playItem(items[0], items, true);
+};
+$("exportFavsBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify({ version: 1, favs: [...favSet] }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "法语发音收藏夹.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$("importFavsBtn").onclick = () => $("importFavsFile").click();
+$("importFavsFile").onchange = async () => {
+  const file = $("importFavsFile").files[0];
+  $("importFavsFile").value = "";
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const ids = Array.isArray(parsed.favs) ? parsed.favs : (Array.isArray(parsed) ? parsed : null);
+    if (!ids) throw new Error();
+    for (const id of ids) if (ITEM_BY_ID.has(id)) favSet.add(id);
+    saveFavs();
+    renderFavs();
+    setStatus(`已导入收藏，共 ${favSet.size} 条。`);
+  } catch (e) {
+    setStatus("导入失败：请选择本页导出的 JSON 收藏文件。");
+  }
+};
+
+/* Custom TTS Controls */
+for (const ch of "éèêëàâçîïôùûüœ’") {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = ch;
+  b.onclick = () => {
+    const el = $("customInput");
+    el.setRangeText(ch, el.selectionStart, el.selectionEnd, "end");
+    el.focus();
+    $("charCount").textContent = `${el.value.length} / 1000`;
+  };
+  $("accentBar").append(b);
+}
+$("customInput").oninput = () => {
+  $("charCount").textContent = `${$("customInput").value.length} / 1000`;
+};
+$("customForm").onsubmit = e => {
+  e.preventDefault();
+  runCustomRead($("customInput").value);
+};
+$("stopCustomBtn").onclick = () => stopAll("已停止。");
+$("clearHistoryBtn").onclick = () => {
+  customHistory = [];
+  writeJSON(STORAGE_KEYS.history, []);
+  renderCustomHistory();
+};
+
+/* Keyboard Shortcuts */
+document.addEventListener("keydown", e => {
+  const tag = (document.activeElement?.tagName || "").toLowerCase();
+  const typing = tag === "input" || tag === "textarea" || tag === "select";
+  if (e.key === "/" && !typing) {
+    e.preventDefault();
+    switchTab("bank");
+    $("queryInput").focus();
+    return;
+  }
+  if (typing) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlayPause(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); stepQueue(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); stepQueue(1); }
+  else if (e.key === "r" || e.key === "R") { if (current) playItem(current, null, true); }
+});
+
+/* Sticky Mini Dock Observer */
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(entries => {
+    stageVisible = entries[0].isIntersecting;
+    $("miniDock").classList.toggle("show", !stageVisible && !!current);
+  }, { threshold: 0.1 });
+  io.observe($("stageCard"));
+}
+
+/* PWA Service Worker (only on http/https) */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+/* Cleanup */
+window.addEventListener("pagehide", () => {
+  stopAll();
+  clearSleep();
+  if (customBlobURL) URL.revokeObjectURL(customBlobURL);
+});
+
+/* Boot */
+syncThemeUI();
+$("favCount").textContent = String(favSet.size);
+$("headerSub").textContent = `第 1–${MAX_LESSON} 次课 · ${ALL_BANK.length} 条词句 + ${ALL_TRACKS.length} 条整轨跟读`;
+initFilterChips();
+applyFilters();
+renderTracks();
+renderCustomHistory();
+populateWebVoices();
+if ("speechSynthesis" in window && "onvoiceschanged" in window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = populateWebVoices;
+}
+detectLocalEngine();
+</script>
+</body>
+</html>
