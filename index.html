@@ -176,7 +176,7 @@ h1 {
 /* Tabs */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
   background: var(--soft);
@@ -938,6 +938,46 @@ input[type="range"] {
   padding: 9px 12px;
   margin-top: 10px;
 }
+.knowledge-heading { margin: 0 0 4px; font-size: 20px; }
+.knowledge-intro { margin: 0 0 14px; color: var(--mute); font-size: 14px; }
+.knowledge-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+.knowledge-filters .search-wrap { margin: 0; }
+.knowledge-topic { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.knowledge-topic:last-child { border-bottom: 0; padding-bottom: 0; }
+.knowledge-topic h3 { margin: 6px 0; font-size: 17px; }
+.knowledge-topic p { margin: 0 0 8px; font-size: 14px; }
+.knowledge-examples { display: flex; flex-wrap: wrap; gap: 6px; }
+.knowledge-count { color: var(--mute); font-size: 13px; margin: 14px 0 0; }
+.knowledge-directory, .knowledge-section { margin-top: 10px; }
+.knowledge-directory > summary, .knowledge-section > summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.knowledge-directory > summary { font-weight: 650; }
+.knowledge-section > summary { font-weight: 550; }
+.knowledge-directory > .knowledge-dir-body { padding-inline: 8px; }
+.knowledge-note { padding: 10px 8px; line-height: 1.7; overflow-wrap: anywhere; }
+.knowledge-note :is(p, ul, ol, blockquote, pre, table) { margin: 0 0 10px; }
+.knowledge-note :is(ul, ol) { padding-inline-start: 1.5em; }
+.knowledge-note blockquote { padding-inline-start: 12px; border-inline-start: 3px solid var(--line); }
+.knowledge-note pre, .knowledge-table { overflow-x: auto; }
+.knowledge-note pre { padding: 8px; background: var(--soft); }
+.knowledge-note table { border-collapse: collapse; width: max-content; max-width: 100%; font-size: 13px; }
+.knowledge-note :is(th, td) { border: 1px solid var(--line); padding: 5px 8px; text-align: start; }
+.knowledge-note th { background: var(--soft); }
+.knowledge-note a { color: var(--acc); }
+.knowledge-preview { display: block; margin-top: 4px; color: var(--mute); font-size: 13px; font-weight: 400; }
+.knowledge-audio { margin-top: 10px; }
+.knowledge-audio > summary { cursor: pointer; color: var(--acc); }
+.knowledge-audio > .knowledge-examples { margin-top: 6px; }
 [hidden] { display: none !important; }
 
 @media (max-width: 600px) {
@@ -945,6 +985,8 @@ input[type="range"] {
   .tab { font-size: 13px; padding: 9px 4px; }
   .transport { grid-template-columns: 1fr 1.5fr 1fr 1fr; gap: 6px; }
   .btn { padding: 8px 6px; font-size: 13px; }
+  .knowledge-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .knowledge-filters .search-wrap { grid-column: 1 / -1; }
   .study-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kbd-hint { display: none; }
 }
@@ -969,6 +1011,7 @@ input[type="range"] {
 
   <nav class="tabs" role="tablist" aria-label="功能分区">
     <button class="tab active" role="tab" aria-selected="true" data-tab="bank">词句跟读</button>
+    <button class="tab" id="knowledgeTab" role="tab" aria-selected="false" aria-controls="panel-knowledge" data-tab="knowledge">课堂知识</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="tracks">整轨听读</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="custom">自定义读</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="favs">收藏 <span class="badge" id="favCount">0</span></button>
@@ -1084,7 +1127,27 @@ input[type="range"] {
     </div>
   </section>
 
-  <!-- Tab 2: Full Audio Tracks -->
+  <section class="card" id="panel-knowledge" role="tabpanel" aria-labelledby="knowledgeTab" hidden>
+    <h2 class="knowledge-heading">法语课堂知识</h2>
+    <p class="knowledge-intro" id="knowledgeIntro"></p>
+    <div class="knowledge-filters">
+      <div class="search-wrap">
+        <span class="search-ico" aria-hidden="true">⌕</span>
+        <input class="search-input" type="search" id="knowledgeQuery" aria-label="搜索知识点" placeholder="搜冠词、连诵、avoir…" autocomplete="off">
+      </div>
+      <label class="ctrl"><span>课次</span><select id="knowledgeLesson"><option value="">全部课次</option></select></label>
+      <label class="ctrl"><span>栏目</span><select id="knowledgeKind"><option value="">全部栏目</option></select></label>
+    </div>
+    <p class="knowledge-count" id="knowledgeCount" role="status"></p>
+    <div id="knowledgeResults"></div>
+    <div class="pager"><button class="btn sm" id="knowledgeMore" type="button" hidden>显示更多结果</button></div>
+    <details class="knowledge-directory" id="knowledgeQuick" hidden>
+      <summary>常用规则与发音速查</summary>
+      <div id="knowledgeQuickResults"></div>
+    </details>
+  </section>
+
+  <!-- Full Audio Tracks -->
   <section class="card" id="panel-tracks" role="tabpanel" hidden>
     <div id="tracksContainer"></div>
   </section>
@@ -1159,6 +1222,7 @@ input[type="range"] {
 </div>
 
 <script src="跟读资源/词句库.js"></script>
+<script src="跟读资源/课堂知识.js"></script>
 <script>
 "use strict";
 
@@ -1304,7 +1368,8 @@ const LESSON_THEMES = {
   8: "大数、半元音、方位、il y a",
   9: "方位、重读代词、缩合冠词",
   10: "外貌、衣着、名词复数、leur / leurs",
-  11: "人物画像、形容词配合、零数量否定"
+  11: "人物画像、形容词配合、零数量否定",
+  12: "画像讲评、购物问价、咖啡馆点单"
 };
 const KIND_FILTERS = [
   ["", "全部"],
@@ -2339,18 +2404,238 @@ async function runCustomRead(fr) {
   }
 }
 
+/* ---------- Classroom Knowledge ---------- */
+const knowledge = window.classroomKnowledge || [];
+const fullKnowledge = window.classroomKnowledgeFull || [];
+// Keep question marks when looking up audio, so questions keep the intended intonation.
+const exampleKey = text => text.toLowerCase().replace(/[’‘ʼ]/g, "'")
+  .replace(/\s+/g, " ").trim().replace(/ ([?!])/g, "$1").replace(/\.$/, "");
+const exampleAudio = new Map();
+for (const item of ALL_BANK) {
+  const key = exampleKey(item.fr);
+  if (!exampleAudio.has(key)) exampleAudio.set(key, item);
+}
+const lessonNumbers = fullKnowledge.length ? fullKnowledge.map(lesson => lesson[0]) : [...new Set(knowledge.map(topic => topic[0]))];
+const categories = fullKnowledge.length ? fullKnowledge[0][2].map(group => group[0]) : ["拼读", "语法", "句型"];
+for (const lesson of lessonNumbers) {
+  $("knowledgeLesson").add(new Option(`第 ${lesson} 次课`, lesson));
+}
+for (const category of categories) $("knowledgeKind").add(new Option(category, category));
+$("knowledgeIntro").textContent = fullKnowledge.length
+  ? `第 1–${lessonNumbers.at(-1)} 次课的完整课堂笔记。按课次浏览，或直接搜规则、词汇、例句与作业。`
+  : "按课次查常用拼读、语法和句型。点法语例词或例句听发音。";
+
+function knowledgeAudioButton(text, item) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn sm";
+  btn.disabled = !item;
+  btn.innerHTML = `▶ <span lang="fr">${escapeHTML(text)}</span>`;
+  btn.setAttribute("aria-label", `${item ? "听发音" : "音频暂不可用"}：${text}`);
+  if (item) btn.onclick = () => playItem(item, [item]);
+  return btn;
+}
+
+function knowledgeEmpty(host) {
+  const empty = document.createElement("p");
+  empty.className = "empty-state";
+  empty.textContent = "没有匹配的小节，试试换个关键词或清除筛选。";
+  host.append(empty);
+}
+
+function renderQuickKnowledge(host, lesson = 0, kind = "", terms = []) {
+  const visible = knowledge.filter(([n, category, title, rule, examples]) => {
+    if ((lesson && n !== lesson) || (kind && kind !== category)) return false;
+    const keywords = simplify([category, title, rule, ...examples].join(" "));
+    return terms.every(term => keywords.includes(term));
+  });
+  host.replaceChildren();
+  if (!visible.length) {
+    knowledgeEmpty(host);
+    return 0;
+  }
+  for (const [n, category, title, rule, examples] of visible) {
+    const card = document.createElement("article");
+    card.className = "knowledge-topic";
+    card.innerHTML = `<span class="tag acc">第 ${n} 次课 · ${escapeHTML(category)}</span>
+      <h3>${escapeHTML(title)}</h3><p>${escapeHTML(rule)}</p><div class="knowledge-examples"></div>`;
+    const actions = card.lastElementChild;
+    for (const text of examples) actions.append(knowledgeAudioButton(text, exampleAudio.get(exampleKey(text))));
+    host.append(card);
+  }
+  return visible.length;
+}
+
+let knowledgeIndex;
+let knowledgeLimit = 24;
+function indexKnowledge() {
+  const template = document.createElement("template");
+  return fullKnowledge.map(([n, label, categories]) => ({
+    n, label,
+    groups: categories.map(([category, notes]) => ({ category, entries: notes.map(([headings, html]) => {
+      template.innerHTML = html;
+      const plain = template.content.textContent.replace(/\s+/g, " ").trim();
+      const title = headings.join(" › ") || (notes.length > 1 ? `${category}导读` : category);
+      return { n, category, title, html, plain, titleKey: simplify(title), bodyKey: simplify(plain) };
+    }) }))
+  }));
+}
+
+function knowledgeDisclosure(label, className, populate, open = false) {
+  const details = document.createElement("details");
+  details.className = className;
+  const summary = document.createElement("summary");
+  summary.textContent = label;
+  const body = document.createElement("div");
+  body.className = "knowledge-dir-body";
+  details.append(summary, body);
+  details.open = open;
+  if (open) populate(body);
+  else details.addEventListener("toggle", function fill() {
+    if (!details.open) return;
+    populate(body);
+    details.removeEventListener("toggle", fill);
+  });
+  return details;
+}
+
+function knowledgeRelated(note) {
+  if (note.category === "来源附件") return null;
+  const body = ` ${note.bodyKey} `;
+  const related = [];
+  for (const item of exampleAudio.values()) {
+    if (item.kind === "句中拆词" || !item.lessons?.includes(note.n) || item.fr.length > 125) continue;
+    const phrase = item.key.trim();
+    if (phrase.length < 3) continue;
+    const pos = body.indexOf(` ${phrase} `);
+    if (pos !== -1) related.push({ item, phrase, pos });
+  }
+  related.sort((a, b) => (b.phrase.includes(" ") - a.phrase.includes(" ")) || a.pos - b.pos || b.phrase.length - a.phrase.length);
+  const heard = new Set();
+  const examples = related.filter(({ phrase }) => {
+    if (heard.has(phrase)) return false;
+    heard.add(phrase);
+    return true;
+  }).slice(0, 6);
+  if (!examples.length) return null;
+  return knowledgeDisclosure("听本节例词句", "knowledge-audio", host => {
+    const actions = document.createElement("div");
+    actions.className = "knowledge-examples";
+    for (const { item } of examples) actions.append(knowledgeAudioButton(item.fr, item));
+    host.append(actions);
+  });
+}
+
+function appendKnowledgeNote(host, note) {
+  const article = document.createElement("article");
+  article.className = "knowledge-note";
+  article.innerHTML = note.html;
+  for (const table of article.querySelectorAll("table")) {
+    const wrap = document.createElement("div");
+    wrap.className = "knowledge-table";
+    table.before(wrap);
+    wrap.append(table);
+  }
+  const audioLinks = knowledgeRelated(note);
+  if (audioLinks) article.append(audioLinks);
+  host.append(article);
+}
+
+function knowledgeNote(note, label = note.title, terms = []) {
+  const disclosure = knowledgeDisclosure(label, "knowledge-section", host => appendKnowledgeNote(host, note));
+  const body = note.plain.toLowerCase();
+  const start = terms.map(term => body.indexOf(term)).find(index => index >= 0);
+  if (start !== undefined) {
+    const left = Math.max(0, start - 20);
+    const right = Math.min(note.plain.length, start + 72);
+    const preview = document.createElement("span");
+    preview.className = "knowledge-preview";
+    preview.textContent = (left ? "…" : "") + note.plain.slice(left, right) + (right < note.plain.length ? "…" : "");
+    disclosure.firstElementChild.append(preview);
+  }
+  return disclosure;
+}
+
+function renderKnowledge() {
+  const lesson = Number($("knowledgeLesson").value);
+  const kind = $("knowledgeKind").value;
+  const terms = simplify($("knowledgeQuery").value).split(" ").filter(Boolean);
+  const host = $("knowledgeResults");
+  $("knowledgeMore").hidden = true;
+  if (!fullKnowledge.length) {
+    $("knowledgeCount").textContent = `共 ${renderQuickKnowledge(host, lesson, kind, terms)} 条速查`;
+    return;
+  }
+  knowledgeIndex ??= indexKnowledge();
+  $("knowledgeQuick").hidden = !!(lesson || kind || terms.length);
+  host.replaceChildren();
+  const lessons = knowledgeIndex.filter(data => !lesson || data.n === lesson);
+  if (!terms.length) {
+    $("knowledgeCount").textContent = lesson ? `第 ${lesson} 次课 · 按栏目阅读` : `共 ${lessons.length} 次课 · 选择课次展开`;
+    for (const { n, label, groups } of lessons) {
+      host.append(knowledgeDisclosure(`第 ${n} 次课 · ${label}`, "knowledge-directory", course => {
+        for (const { category, entries } of groups) {
+          if (kind && kind !== category) continue;
+          course.append(knowledgeDisclosure(category, "knowledge-directory", section => {
+            if (entries.length === 1 && entries[0].title === category) {
+              appendKnowledgeNote(section, entries[0]);
+            } else {
+              for (const note of entries) section.append(knowledgeNote(note));
+            }
+          }, !!kind));
+        }
+      }, !!lesson));
+    }
+    return;
+  }
+  const found = [];
+  for (const { groups } of lessons) {
+    for (const { category, entries } of groups) {
+      if (kind ? kind !== category : category === "来源附件") continue;
+      for (const note of entries) {
+        if (terms.every(term => note.titleKey.includes(term) || note.bodyKey.includes(term))) {
+          found.push({ note, score: terms.filter(term => note.titleKey.includes(term)).length });
+        }
+      }
+    }
+  }
+  found.sort((a, b) => b.score - a.score);
+  $("knowledgeCount").textContent = `找到 ${found.length} 个小节`;
+  if (!found.length) knowledgeEmpty(host);
+  for (const { note } of found.slice(0, knowledgeLimit)) {
+    host.append(knowledgeNote(note, `第 ${note.n} 次课 · ${note.category}｜${note.title}`, terms));
+  }
+  $("knowledgeMore").hidden = found.length <= knowledgeLimit;
+}
+
+function refreshKnowledgeFilters() {
+  knowledgeLimit = 24;
+  renderKnowledge();
+}
+$("knowledgeQuery").oninput = refreshKnowledgeFilters;
+$("knowledgeLesson").onchange = refreshKnowledgeFilters;
+$("knowledgeKind").onchange = refreshKnowledgeFilters;
+$("knowledgeMore").onclick = () => { knowledgeLimit += 24; renderKnowledge(); };
+$("knowledgeQuick").ontoggle = () => {
+  if ($("knowledgeQuick").open && !$("knowledgeQuickResults").childElementCount) {
+    renderQuickKnowledge($("knowledgeQuickResults"));
+  }
+};
+
 /* ---------- Tabs & Interactions ---------- */
 function switchTab(name) {
   activeTab = name;
+  $("stageCard").hidden = name === "knowledge" && fullKnowledge.length > 0;
   document.querySelectorAll(".tab").forEach(btn => {
     const on = btn.dataset.tab === name;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-selected", String(on));
   });
-  ["bank", "tracks", "custom", "favs"].forEach(k => {
+  ["bank", "knowledge", "tracks", "custom", "favs"].forEach(k => {
     $("panel-" + k).hidden = k !== name;
   });
   if (name === "favs") renderFavs();
+  if (name === "knowledge" && !$("knowledgeResults").hasChildNodes()) renderKnowledge();
 }
 
 document.querySelectorAll(".tab").forEach(btn => {
@@ -2385,7 +2670,10 @@ $("prevBtn").onclick = () => stepQueue(-1);
 $("nextBtn").onclick = () => stepQueue(1);
 $("miniPrev").onclick = () => stepQueue(-1);
 $("miniNext").onclick = () => stepQueue(1);
-$("miniInfo").onclick = () => $("stageCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("miniInfo").onclick = () => {
+  $("stageCard").hidden = false;
+  $("stageCard").scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 $("rateSelect").value = String(prefs.rate);
 $("modeSelect").value = prefs.mode;
@@ -2502,12 +2790,15 @@ document.addEventListener("keydown", e => {
   const typing = tag === "input" || tag === "textarea" || tag === "select";
   if (e.key === "/" && !typing) {
     e.preventDefault();
-    switchTab("bank");
-    $("queryInput").focus();
+    if (activeTab === "knowledge") $("knowledgeQuery").focus();
+    else {
+      switchTab("bank");
+      $("queryInput").focus();
+    }
     return;
   }
   if (typing) return;
-  if (e.code === "Space") { e.preventDefault(); togglePlayPause(); }
+  if (e.code === "Space" && !["button", "a", "summary"].includes(tag)) { e.preventDefault(); togglePlayPause(); }
   else if (e.key === "ArrowLeft") { e.preventDefault(); stepQueue(-1); }
   else if (e.key === "ArrowRight") { e.preventDefault(); stepQueue(1); }
   else if (e.key === "r" || e.key === "R") { if (current) playItem(current, null, true); }

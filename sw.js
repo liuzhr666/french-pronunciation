@@ -1,4 +1,4 @@
-const SHELL_CACHE = "fr-player-shell-v4";
+const SHELL_CACHE = "fr-player-shell-v6";
 const AUDIO_CACHE = "fr-player-audio-v1";
 const AUDIO_MAX = 300;
 const SHELL_URLS = [
@@ -7,9 +7,13 @@ const SHELL_URLS = [
   "./manifest.json",
   "./法语碎片时间自测.html",
   "./跟读资源/词句库.js",
+  "./跟读资源/课堂知识.js",
   "./跟读资源/icon-192.png",
   "./跟读资源/icon-512.png"
 ];
+if (["127.0.0.1", "localhost"].includes(self.location.hostname)) {
+  SHELL_URLS.push("./跟读资源/课堂知识全文.js");
+}
 
 self.addEventListener("install", event => {
   event.waitUntil(
