@@ -571,6 +571,71 @@ input[type="range"] {
 }
 .toggle-pill input { margin: 0; accent-color: var(--acc); }
 
+/* Sectioned Groups inside Bank */
+.lesson-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin: 4px 0 10px;
+  border-radius: 11px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sec-group {
+  margin-top: 16px;
+}
+.sec-group:first-child {
+  margin-top: 4px;
+}
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.sec-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sec-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.sec-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--acc);
+  font: 600 12.5px/1 var(--sans);
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.link-btn:hover { background: var(--acc-soft); }
+.item-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--acc);
+  margin-bottom: 2px;
+}
+
 /* Result List */
 .list {
   list-style: none;
@@ -1003,19 +1068,16 @@ input[type="range"] {
 
     <div class="chip-bar" id="lessonChips" aria-label="按课次筛选"></div>
     <div class="chip-bar" id="kindChips" aria-label="按内容类型筛选"></div>
+    <div class="lesson-banner" id="lessonBanner" hidden></div>
 
     <div class="list-toolbar">
       <div class="list-toolbar-left">
         <span id="countText">正在整理…</span>
-        <label class="toggle-pill" title="默认隐藏句子自动拆出的无释义单字，搜索时仍会自动查到">
-          <input type="checkbox" id="includeSplitChk">
-          <span>含句中拆词</span>
-        </label>
       </div>
       <button class="btn primary sm" id="playAllBtn" type="button">▶ 连播当前列表</button>
     </div>
 
-    <ul class="list" id="resultsList"></ul>
+    <div id="resultsHost"></div>
     <div class="pager" id="pagerBar">
       <button class="btn sm" id="moreBtn" type="button" hidden>再显示 40 条</button>
       <button class="btn sm" id="showAllBtn" type="button" hidden>显示全部</button>
@@ -1231,7 +1293,28 @@ for (const item of ALL_BANK) {
 }
 
 const MAX_LESSON = Math.max(11, ...ALL_BANK.flatMap(x => x.lessons || []));
-const KINDS = ["辨音片段", "词汇", "句型", "变位", "数字", "字母", "复数", "作业与段落", "句中拆词"];
+const LESSON_THEMES = {
+  1: "语音基础、问候",
+  2: "être、介绍身份",
+  3: "教材第 1 课对话、语音",
+  4: "国籍、省音、教材第 2 课",
+  5: "定冠词、国名介词、aller",
+  6: "avoir、年龄、数字、物主形容词",
+  7: "20–9999、寻找笔友",
+  8: "大数、半元音、方位、il y a",
+  9: "方位、重读代词、缩合冠词",
+  10: "外貌、衣着、名词复数、leur / leurs",
+  11: "人物画像、形容词配合、零数量否定"
+};
+const KIND_FILTERS = [
+  ["", "全部"],
+  ["辨音片段", "精选辨音"],
+  ["词汇", "重点词汇"],
+  ["句型", "实用句型"],
+  ["变位", "动词变位"],
+  ["数与字母", "字母与数字"],
+  ["作业与段落", "课文与作业"]
+];
 
 /* ---------- Persistent State ---------- */
 function readJSON(key, fallback) {
@@ -1693,8 +1776,8 @@ $("seekBar").addEventListener("change", () => {
   seeking = false;
 });
 
-/* ---------- Phrase Bank Filter & Render ---------- */
-function buildRow(item, listRef) {
+/* ---------- Phrase Bank Filter & Clean Sectioned Render ---------- */
+function buildRow(item, listRef, opts = {}) {
   const li = document.createElement("li");
   li.className = "item-row" + (current?.id === item.id ? " active" : "");
   li.dataset.id = item.id;
@@ -1707,6 +1790,14 @@ function buildRow(item, listRef) {
 
   const body = document.createElement("div");
   body.className = "item-body";
+
+  if ((item.kind === "作业与段落" || item.kind === "辨音片段") && item.label) {
+    const titleEl = document.createElement("div");
+    titleEl.className = "item-title";
+    titleEl.textContent = item.label;
+    body.append(titleEl);
+  }
+
   const frEl = document.createElement("div");
   frEl.className = "item-fr";
   frEl.lang = "fr";
@@ -1720,13 +1811,23 @@ function buildRow(item, listRef) {
     ipaSpan.textContent = item.ipa;
     sub.append(ipaSpan);
   }
-  const metaParts = [item.tip?.slice(0, 72), courseLabel(item), item.label && item.label !== item.kind ? item.label : item.kind].filter(Boolean);
+  const metaParts = [];
+  if (item.tip && item.tip !== item.label) metaParts.push(item.tip.slice(0, 72));
+  if (!opts.hideLesson && !selectedLesson) {
+    const c = courseLabel(item);
+    if (c) metaParts.push(c);
+  }
+  if (!opts.hideKind) {
+    if (item.kind === "句中拆词") metaParts.push("句中拆词");
+    else if (item.kind === "变位" && item.group) metaParts.push(item.group);
+  }
   if (metaParts.length) {
     const txt = document.createElement("span");
     txt.textContent = metaParts.join(" · ");
     sub.append(txt);
   }
-  body.append(frEl, sub);
+  body.append(frEl);
+  if (sub.childNodes.length) body.append(sub);
 
   li.append(dot, body);
 
@@ -1753,27 +1854,180 @@ function buildRow(item, listRef) {
   return li;
 }
 
-function renderResults() {
-  const frag = document.createDocumentFragment();
-  for (const item of matches.slice(0, shownCount)) {
-    frag.append(buildRow(item, matches));
+function makeSectionBlock(title, items, { preview = 0, moreLabel = "", onMore = null, hideKind = true, hideLesson = false } = {}) {
+  const wrap = document.createElement("div");
+  wrap.className = "sec-group";
+  const head = document.createElement("div");
+  head.className = "sec-head";
+
+  const h = document.createElement("h3");
+  h.className = "sec-title";
+  h.innerHTML = `${escapeHTML(title)} <span class="sec-count">${items.length} 条</span>`;
+
+  const acts = document.createElement("div");
+  acts.className = "sec-actions";
+  const playBtn = document.createElement("button");
+  playBtn.type = "button";
+  playBtn.className = "btn sm";
+  playBtn.textContent = "▶ 连播";
+  playBtn.onclick = () => {
+    if (prefs.mode === "single") {
+      prefs.mode = "seq";
+      $("modeSelect").value = "seq";
+      savePrefs();
+    }
+    playItem(items[0], items, true);
+  };
+  acts.append(playBtn);
+
+  if (onMore && preview && items.length > preview) {
+    const moreLink = document.createElement("button");
+    moreLink.type = "button";
+    moreLink.className = "link-btn";
+    moreLink.textContent = moreLabel || `全部 ${items.length} 条 →`;
+    moreLink.onclick = onMore;
+    acts.append(moreLink);
   }
-  $("resultsList").replaceChildren(frag);
+  head.append(h, acts);
+
+  const ul = document.createElement("ul");
+  ul.className = "list";
+  const slice = preview && items.length > preview ? items.slice(0, preview) : items;
+  for (const item of slice) {
+    ul.append(buildRow(item, items, { hideKind, hideLesson }));
+  }
+  wrap.append(head, ul);
+
+  if (!onMore && preview && items.length > preview) {
+    const expandBtn = document.createElement("button");
+    expandBtn.type = "button";
+    expandBtn.className = "btn sm";
+    expandBtn.style.marginTop = "8px";
+    expandBtn.style.width = "100%";
+    expandBtn.textContent = `展开本组其余 ${items.length - preview} 条`;
+    expandBtn.onclick = () => {
+      const rest = document.createDocumentFragment();
+      for (const item of items.slice(preview)) {
+        rest.append(buildRow(item, items, { hideKind, hideLesson }));
+      }
+      ul.append(rest);
+      expandBtn.remove();
+    };
+    wrap.append(expandBtn);
+  }
+  return wrap;
+}
+
+function selectKindChip(val) {
+  selectedKind = val;
+  $("kindChips").querySelectorAll(".chip").forEach(c => {
+    c.classList.toggle("active", c.dataset.val === val);
+  });
+  applyFilters();
+}
+
+function numericOf(item) {
+  const m = (item.tip || "").match(/\d+(?: \d{3})*/);
+  return m ? Number(m[0].replace(/ /g, "")) : 0;
+}
+
+function renderResults() {
+  const host = $("resultsHost");
+  host.replaceChildren();
+  const raw = $("queryInput").value.trim();
+
   if (!matches.length) {
-    const empty = document.createElement("li");
+    const empty = document.createElement("div");
     empty.className = "empty-state";
     empty.textContent = library.length
       ? "没有找到匹配项。可以换个关键词，或切到「自定义读」直接朗读。"
       : "未加载到词句库，请确认「跟读资源/词句库.js」完整存在。";
-    $("resultsList").append(empty);
+    host.append(empty);
+    $("moreBtn").hidden = true;
+    $("showAllBtn").hidden = true;
+    $("playAllBtn").disabled = true;
+    $("countText").textContent = "0 条匹配";
+    return;
   }
+
+  $("playAllBtn").disabled = false;
+
+  // Structured grouped view when not searching
+  if (!raw && selectedKind === "") {
+    const defs = [
+      ["辨音片段", "精选辨音", selectedLesson ? 9 : 9],
+      ["词汇", "重点词汇", selectedLesson ? 12 : 8],
+      ["句型", "实用句型", selectedLesson ? 12 : 8],
+      ["变位", "核心动词变位", selectedLesson ? 16 : 8],
+      ["数与字母", "字母与数字", selectedLesson ? 12 : 6],
+      ["作业与段落", "课文与作业段落", selectedLesson ? 10 : 6]
+    ];
+    for (const [k, title, limit] of defs) {
+      const grp = matches.filter(x =>
+        k === "数与字母" ? (x.kind === "字母" || x.kind === "数字") : x.kind === k
+      );
+      if (!grp.length) continue;
+      host.append(makeSectionBlock(title, grp, {
+        preview: limit,
+        onMore: selectedLesson ? null : () => selectKindChip(k),
+        hideKind: true,
+        hideLesson: !!selectedLesson
+      }));
+    }
+    $("moreBtn").hidden = true;
+    $("showAllBtn").hidden = true;
+    $("countText").textContent = selectedLesson
+      ? `第 ${selectedLesson} 次课共 ${matches.length} 条（已按模块分组）`
+      : `全部 1–${MAX_LESSON} 次课共 ${matches.length} 条（下方按模块预览，点分类或课次查看详情）`;
+    return;
+  }
+
+  // Conjugation view: grouped strictly by verb!
+  if (!raw && selectedKind === "变位") {
+    const byVerb = new Map();
+    for (const item of matches) {
+      const g = item.group || "动词变位";
+      if (!byVerb.has(g)) byVerb.set(g, []);
+      byVerb.get(g).push(item);
+    }
+    for (const [verb, list] of byVerb.entries()) {
+      host.append(makeSectionBlock(verb, list, { hideKind: true, hideLesson: !!selectedLesson }));
+    }
+    $("moreBtn").hidden = true;
+    $("showAllBtn").hidden = true;
+    $("countText").textContent = `共 ${byVerb.size} 个核心动词 · ${matches.length} 条变位`;
+    return;
+  }
+
+  // Letters & Numbers view: split into Letters / Basic 0-69 / Large 70+
+  if (!raw && selectedKind === "数与字母") {
+    const letters = matches.filter(x => x.kind === "字母");
+    const nums = matches.filter(x => x.kind === "数字");
+    const smallNums = nums.filter(x => numericOf(x) < 70);
+    const bigNums = nums.filter(x => numericOf(x) >= 70);
+    if (letters.length) host.append(makeSectionBlock("26 个法语字母（A–Z）", letters, { hideKind: true, hideLesson: true }));
+    if (smallNums.length) host.append(makeSectionBlock("常用数字（0–69）", smallNums, { hideKind: true, hideLesson: true }));
+    if (bigNums.length) host.append(makeSectionBlock("大数与进制（70–10 亿）", bigNums, { hideKind: true, hideLesson: true }));
+    $("moreBtn").hidden = true;
+    $("showAllBtn").hidden = true;
+    $("countText").textContent = `字母 ${letters.length} 个 · 数字 ${nums.length} 条（按从小到大排列）`;
+    return;
+  }
+
+  // Flat paginated list (for search results or specific category like 词汇/句型/课文与作业/精选辨音)
+  const ul = document.createElement("ul");
+  ul.className = "list";
+  const frag = document.createDocumentFragment();
+  for (const item of matches.slice(0, shownCount)) {
+    frag.append(buildRow(item, matches, { hideKind: !raw && selectedKind !== "", hideLesson: !!selectedLesson }));
+  }
+  ul.append(frag);
+  host.append(ul);
+
   const hasMore = matches.length > shownCount;
   $("moreBtn").hidden = !hasMore;
   $("showAllBtn").hidden = !hasMore || matches.length > 300;
-  $("playAllBtn").disabled = !matches.length;
-  $("countText").textContent = matches.length
-    ? `共 ${matches.length} 条 · 当前显示 ${Math.min(shownCount, matches.length)} 条`
-    : "0 条匹配";
+  $("countText").textContent = `共 ${matches.length} 条 · 当前显示 ${Math.min(shownCount, matches.length)} 条`;
 }
 
 function applyFilters() {
@@ -1785,12 +2039,25 @@ function applyFilters() {
   const terms = query ? query.split(" ").filter(Boolean) : [];
   const rawTerms = rawLower ? rawLower.split(/\s+/).filter(Boolean) : [];
   const hasIpaChars = /[ɑɛɔœ̃ʒʃɲʁɥəø]/.test(rawLower);
-  const showSplit = prefs.includeSplit || selectedKind === "句中拆词" || !!raw;
+
+  const banner = $("lessonBanner");
+  if (selectedLesson && LESSON_THEMES[selectedLesson]) {
+    banner.hidden = false;
+    banner.textContent = `第 ${selectedLesson} 次课主题：${LESSON_THEMES[selectedLesson]}`;
+  } else {
+    banner.hidden = true;
+  }
 
   matches = ALL_BANK.filter(item => {
-    if (!showSplit && item.kind === "句中拆词") return false;
+    if (!raw && item.kind === "句中拆词") return false;
     if (selectedLesson && !item.lessons.includes(selectedLesson)) return false;
-    if (selectedKind && item.kind !== selectedKind) return false;
+    if (selectedKind) {
+      if (selectedKind === "数与字母") {
+        if (item.kind !== "字母" && item.kind !== "数字") return false;
+      } else if (item.kind !== selectedKind) {
+        return false;
+      }
+    }
     if (!raw) return true;
     if (hasIpaChars) {
       return rawTerms.every(t => item.ipaRaw.includes(t.replace(/[\[\]]/g, "")) || item.search.includes(simplify(t)));
@@ -1832,21 +2099,15 @@ function initFilterChips() {
   for (let n = MAX_LESSON; n >= 1; n--) addL(`第 ${n} 次`, n);
 
   const kBar = $("kindChips");
-  const addK = (label, val) => {
+  for (const [val, label] of KIND_FILTERS) {
     const b = document.createElement("button");
     b.type = "button";
+    b.dataset.val = val;
     b.className = "chip" + (selectedKind === val ? " active" : "");
     b.textContent = label;
-    b.onclick = () => {
-      selectedKind = val;
-      kBar.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      b.classList.add("active");
-      applyFilters();
-    };
+    b.onclick = () => selectKindChip(val);
     kBar.append(b);
-  };
-  addK("全部内容", "");
-  for (const k of KINDS) addK(k, k);
+  }
 }
 
 /* ---------- Full Tracks Shelf ---------- */
@@ -2129,7 +2390,6 @@ $("miniInfo").onclick = () => $("stageCard").scrollIntoView({ behavior: "smooth"
 $("rateSelect").value = String(prefs.rate);
 $("modeSelect").value = prefs.mode;
 $("gapSelect").value = String(prefs.gap);
-$("includeSplitChk").checked = !!prefs.includeSplit;
 applyRate();
 
 $("rateSelect").onchange = () => {
@@ -2149,11 +2409,6 @@ $("gapSelect").onchange = () => {
 };
 $("sleepSelect").onchange = () => setSleepMinutes(Number($("sleepSelect").value));
 
-$("includeSplitChk").onchange = () => {
-  prefs.includeSplit = $("includeSplitChk").checked;
-  savePrefs();
-  applyFilters();
-};
 $("queryInput").oninput = applyFilters;
 $("queryInput").onkeydown = e => {
   if (e.key === "Enter" && matches.length) {
