@@ -1,4 +1,4 @@
-const SHELL_CACHE = "fr-player-shell-v6";
+const SHELL_CACHE = "fr-player-shell-v7";
 const AUDIO_CACHE = "fr-player-audio-v1";
 const AUDIO_MAX = 300;
 const SHELL_URLS = [
