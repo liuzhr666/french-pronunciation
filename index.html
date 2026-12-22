@@ -176,7 +176,7 @@ h1 {
 /* Tabs */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
   background: var(--soft);
@@ -1024,10 +1024,8 @@ input[type="range"] {
   .study-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kbd-hint { display: none; }
 }
-@media (max-width: 420px) {
-  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: 1 0 auto; padding-inline: 8px; }
+@media (max-width: 540px) {
+  .tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -1051,6 +1049,7 @@ input[type="range"] {
   <nav class="tabs" role="tablist" aria-label="功能分区">
     <button class="tab active" role="tab" aria-selected="true" data-tab="bank">词句跟读</button>
     <button class="tab" id="knowledgeTab" role="tab" aria-selected="false" aria-controls="panel-knowledge" data-tab="knowledge">课堂知识</button>
+    <button class="tab" id="workbookTab" role="tab" aria-selected="false" aria-controls="panel-workbook" data-tab="workbook">默写册</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="tracks">整轨听读</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="custom">自定义读</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="favs">收藏 <span class="badge" id="favCount">0</span></button>
@@ -1170,6 +1169,7 @@ input[type="range"] {
     </div>
   </section>
 
+  <section id="panel-workbook" role="tabpanel" aria-labelledby="workbookTab" hidden></section>
   <section class="card" id="panel-knowledge" role="tabpanel" aria-labelledby="knowledgeTab" hidden>
     <h2 class="knowledge-heading">法语课堂知识</h2>
     <p class="knowledge-intro" id="knowledgeIntro"></p>
@@ -2941,12 +2941,46 @@ function showKnowledgeStage(show) {
   }
 }
 
+let workbook = null, loadingWorkbook = false;
+function openWorkbook() {
+  if (workbook || loadingWorkbook) return;
+  const host = $("panel-workbook");
+  host.textContent = "正在打开默写册…";
+  loadingWorkbook = true;
+  const script = document.createElement("script");
+  script.src = "workbook/app.js";
+  script.onload = () => {
+    loadingWorkbook = false;
+    workbook = window.mountWorkbook(host, term => {
+      $("knowledgeLesson").value = $("knowledgeKind").value = "";
+      $("knowledgeQuery").value = term;
+      switchTab("knowledge");
+      renderKnowledge();
+      $("knowledgeTab").focus();
+      $("knowledgeTab").scrollIntoView({block:"nearest"});
+    });
+  };
+  script.onerror = () => {
+    loadingWorkbook = false;
+    host.textContent = "默写册加载失败。请检查网络，再点一次默写册。";
+  };
+  document.head.append(script);
+}
 function switchTab(name) {
   const prev = activeTab;
+  if (prev === "workbook" && name !== prev) {
+    workbook?.stop();
+    if (location.hash.startsWith("#workbook")) history.replaceState(null, "", location.href.split("#")[0]);
+  }
   activeTab = name;
+  $("miniDock").hidden = name === "workbook";
   $("hideKnowledgeStage").hidden = name !== "knowledge";
   $("miniDock").classList.toggle("knowledge-dock", name === "knowledge");
-  if (name === "knowledge") {
+  if (name === "workbook") {
+    stopAll();
+    $("stageCard").hidden = true;
+    openWorkbook();
+  } else if (name === "knowledge") {
     if (prev !== name) {
       knowledgeReturnScroll = null;
       showKnowledgeStage(false);
@@ -2964,7 +2998,7 @@ function switchTab(name) {
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-selected", String(on));
   });
-  ["bank", "knowledge", "tracks", "custom", "favs"].forEach(k => {
+  ["bank", "knowledge", "workbook", "tracks", "custom", "favs"].forEach(k => {
     $("panel-" + k).hidden = k !== name;
   });
   if (name === "favs") renderFavs();
@@ -3134,6 +3168,7 @@ $("clearHistoryBtn").onclick = () => {
 
 /* Keyboard Shortcuts */
 document.addEventListener("keydown", e => {
+  if (activeTab === "workbook") return;
   const tag = (document.activeElement?.tagName || "").toLowerCase();
   const typing = tag === "input" || tag === "textarea" || tag === "select";
   if (e.key === "/" && !typing) {
@@ -3168,6 +3203,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 /* Cleanup */
 window.addEventListener("pagehide", () => {
+  workbook?.stop();
   stopAll();
   clearSleep();
   if (customBlobURL) URL.revokeObjectURL(customBlobURL);
@@ -3186,6 +3222,14 @@ if ("speechSynthesis" in window && "onvoiceschanged" in window.speechSynthesis) 
   window.speechSynthesis.onvoiceschanged = populateWebVoices;
 }
 detectLocalEngine();
+function followWorkbookLink() {
+  const route = /^#workbook(?:-(\d+)(?:-(\d+))?)?$/.exec(location.hash);
+  if (!route) return;
+  switchTab("workbook");
+  if (route[1]) workbook?.go(Number(route[1]), Number(route[2]));
+}
+window.addEventListener("hashchange", followWorkbookLink);
+followWorkbookLink();
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const SHELL_CACHE = "fr-player-shell-v7";
+const SHELL_CACHE = "fr-player-shell-v8";
 const AUDIO_CACHE = "fr-player-audio-v1";
 const AUDIO_MAX = 300;
 const SHELL_URLS = [
@@ -6,6 +6,7 @@ const SHELL_URLS = [
   "./index.html",
   "./manifest.json",
   "./法语碎片时间自测.html",
+  "./workbook/app.js",
   "./跟读资源/词句库.js",
   "./跟读资源/课堂知识.js",
   "./跟读资源/icon-192.png",
@@ -52,6 +53,19 @@ self.addEventListener("fetch", event => {
   if (url.pathname.startsWith("/api/")) return;
   // Pass Range requests directly so iOS Safari streaming never breaks.
   if (req.headers.has("range")) return;
+
+  // Each page URL includes a content hash. Cache only the pages that were opened.
+  if (/\/workbook\/p\d{2}\.js$/.test(url.pathname) && url.searchParams.has("v")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const response = await fetch(req);
+      if (response.ok) await cache.put(req, response.clone()).catch(() => {});
+      return response;
+    })());
+    return;
+  }
 
   if (url.pathname.endsWith(".mp3")) {
     event.respondWith(
